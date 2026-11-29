@@ -60,7 +60,10 @@ function buildOuterControlPoints(shape) {
   const bellyHeight = clamp(shape.bellyPosition, 0.12, 0.85) * height;
 
   // The neck sits roughly three quarters of the way between belly and lip.
-  const neckHeight = bellyHeight + (height - bellyHeight) * 0.72;
+  // When the neck is almost closed (a lump or a dome), it moves up to the top,
+  // so the clay curves over smoothly instead of ending in a little spout.
+  const closedness = 1 - smoothstep(0.03, 0.12, shape.neckWidth);
+  const neckHeight = lerp(bellyHeight + (height - bellyHeight) * 0.72, height * 0.985, closedness);
 
   // A trimmed foot ring is cut in a little at the very bottom, then steps out.
   const baseRadius = shape.footWidth * (1 - 0.1 * ring);
@@ -71,8 +74,8 @@ function buildOuterControlPoints(shape) {
     { radius: footTopRadius, height: height * 0.04 },
     { radius: lerp(shape.footWidth, shape.bellyWidth, 0.62), height: lerp(height * 0.04, bellyHeight, 0.5) },
     { radius: shape.bellyWidth, height: bellyHeight },
-    { radius: lerp(shape.bellyWidth, shape.neckWidth, 0.58), height: lerp(bellyHeight, neckHeight, 0.5) },
-    { radius: shape.neckWidth, height: neckHeight },
+    { radius: lerp(shape.bellyWidth, shape.neckWidth, lerp(0.58, 0.25, closedness)), height: lerp(bellyHeight, neckHeight, 0.5) },
+    { radius: lerp(shape.neckWidth, shape.bellyWidth * 0.45, closedness), height: neckHeight },
     { radius: shape.neckWidth + shape.lipFlare, height: height }
   ];
 }
@@ -284,9 +287,8 @@ export function profilePointCount(detail) {
 export function lumpOffset(angle, relativeHeight) {
   return (
     0.5 * Math.sin(angle * 3 + 1.3 + relativeHeight * 2.1) +
-    0.3 * Math.sin(angle * 5 - relativeHeight * 6.5 + 0.4) +
-    0.25 * Math.sin(angle * 2 + relativeHeight * 9 + 2.2) +
-    0.15 * Math.sin(angle * 9 + relativeHeight * 4)
+    0.3 * Math.sin(angle * 4 - relativeHeight * 5.5 + 0.4) +
+    0.25 * Math.sin(angle * 2 + relativeHeight * 9 + 2.2)
   );
 }
 

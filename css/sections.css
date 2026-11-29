@@ -110,9 +110,9 @@ body.is-dark {
 .hero__stage {
   position: absolute;
   top: calc(var(--header-height) + 2vh);
-  right: 6vw;
-  width: 48vw;
-  height: 70vh;
+  right: 7vw;
+  width: 40vw;
+  height: 50vh;
 }
 
 /* ---------- (01) Process ---------- */
