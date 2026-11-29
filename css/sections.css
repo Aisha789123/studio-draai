@@ -15,6 +15,19 @@ body.is-dark {
   --page-line: var(--line-light);
 }
 
+/* In the dark, the one filled button turns light so it stays visible */
+body.is-dark .site-header .button--solid {
+  background: var(--bone);
+  border-color: var(--bone);
+  color: var(--kiln-night);
+}
+
+body.is-dark .site-header .button--solid:hover,
+body.is-dark .site-header .button--solid:focus-visible {
+  background: var(--kiln-orange);
+  border-color: var(--kiln-orange);
+}
+
 /* ---------- Hero ---------- */
 
 .hero {
@@ -432,8 +445,9 @@ body.is-dark {
 
 .kiln__temp-value {
   display: inline-block;
-  min-width: 3.6ch;
-  transition: color 0.4s;
+  /* --heat (0 to 1) is set by js/story/kiln.js: the number turns orange as the kiln gets hot */
+  color: color-mix(in srgb, var(--kiln-orange) calc(var(--heat, 0) * 100%), var(--page-text));
+  text-shadow: 0 0 calc(var(--heat, 0) * 40px) rgba(217, 98, 43, calc(var(--heat, 0) * 0.55));
 }
 
 .kiln__temp-unit {

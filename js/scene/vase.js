@@ -29,7 +29,7 @@ const rawClayColour = new THREE.Color(rawClay.colour);
 // How hot things look, from dark red to bright orange-yellow.
 const heatColours = {
   dull: new THREE.Color('#8a1c05'),
-  bright: new THREE.Color('#ff8a2a')
+  bright: new THREE.Color('#ff6a1a')
 };
 
 /*
@@ -328,7 +328,7 @@ export function createVase({ isMobile = false, detailLevel } = {}) {
     const heat = clamp(amount, 0, 1);
     const colour = heatColours.dull.clone().lerp(heatColours.bright, heat);
     material.emissive.copy(colour);
-    material.emissiveIntensity = heat * heat * 2.2;
+    material.emissiveIntensity = heat * heat * 1.5;
   }
 
   // 0 shows unfired, chalky glaze; 1 shows the finished, melted glaze.

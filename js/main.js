@@ -17,6 +17,7 @@ import { initWorkshops } from './story/workshops-section.js';
 import { initNewsletter } from './story/newsletter.js';
 import { initGlazesSection } from './story/glazes-section.js';
 import { initProcess, processSteps, finishedVaseShape } from './story/process.js';
+import { initKiln } from './story/kiln.js';
 import { createStage, isWebGLAvailable } from './scene/stage.js';
 import { createVase } from './scene/vase.js';
 import { buildSilhouettePath } from './scene/vase-shape.js';
@@ -202,6 +203,12 @@ function start() {
     onGlazeChange: () => director && director.refresh('glazes')
   });
 
+  const kiln = initKiln({
+    canPin: useMotion,
+    isMobile,
+    onLookChange: () => director && director.refresh('kiln')
+  });
+
   if (scene) {
     const heroStep = processSteps[0];
     director = createLookDirector(scene.stage, scene.vase, {
@@ -211,7 +218,15 @@ function start() {
       }),
       process: () => ({ ...process.getLook(), morphSpeed: 9 }),
       glazes: () => ({ shape: finishedVaseShape, glaze: glazesSection.getActiveGlaze() }),
-      kiln: () => ({ shape: finishedVaseShape, glaze: glazesSection.getActiveGlaze() }),
+      kiln: () => {
+        const kilnLook = kiln.getLook();
+        return {
+          shape: finishedVaseShape,
+          glaze: kilnLook.glazed ? glazesSection.getActiveGlaze() : rawClay,
+          heat: kilnLook.heat,
+          firing: kilnLook.firing
+        };
+      },
       make: () => ({ shape: finishedVaseShape, glaze: glazesSection.getActiveGlaze() })
     });
     director.applyNow('hero');
