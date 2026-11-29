@@ -1,0 +1,265 @@
+/*
+  base.css - the foundation of the whole site.
+  Here live the colours, fonts, sizes and spacing as CSS variables, plus a small reset
+  and the basic text styles. All other CSS files (layout, sections, motion) use these
+  variables, so changing a colour here changes it everywhere.
+*/
+
+/* ---------- Colours, fonts and spacing ---------- */
+
+:root {
+  /* Studio colours */
+  --raw-clay: #E9E1D3;
+  --bone: #F4EFE6;
+  --wet-umber: #2B211B;
+  --slip-grey: #8C8173;
+  --kiln-night: #15100D;
+  --kiln-orange: #D9622B;
+  --unfired-clay: #B9A792;
+
+  /* A slightly darker grey for small text, so it still has enough contrast on the clay background */
+  --slip-grey-text: #6E6458;
+  --line: rgba(43, 33, 27, 0.22);
+  --line-strong: rgba(43, 33, 27, 0.5);
+  --line-light: rgba(244, 239, 230, 0.2);
+
+  /* What the page uses right now. The kiln section swaps these for dark versions. */
+  --page-bg: var(--raw-clay);
+  --page-text: var(--wet-umber);
+  --page-muted: var(--slip-grey-text);
+  --page-line: var(--line);
+
+  /* Fonts, each with a safe fallback in case the web font does not load */
+  --font-display: 'Zodiak', Georgia, 'Times New Roman', serif;
+  --font-body: 'Switzer', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-mono: 'IBM Plex Mono', ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
+
+  /* Type sizes. clamp(min, fluid, max) grows smoothly with the screen width. */
+  --size-mega: clamp(3.5rem, 11vw, 11rem);
+  --size-display: clamp(2.75rem, 7.2vw, 7.5rem);
+  --size-title: clamp(2.1rem, 4.6vw, 4.5rem);
+  --size-large: clamp(1.35rem, 2vw, 1.75rem);
+  --size-body: clamp(1.0625rem, 0.3vw + 1rem, 1.125rem);
+  --size-small: 0.9375rem;
+  --size-mono: 0.75rem;
+
+  /* Spacing scale (a rough 1.5x step) */
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.5rem;
+  --space-6: 2.25rem;
+  --space-7: 3.5rem;
+  --space-8: 5rem;
+  --space-9: 8rem;
+  --space-10: 12rem;
+
+  /* Page edges and the 12-column grid */
+  --gutter: clamp(1rem, 2.5vw, 2.5rem);
+  --column-gap: clamp(0.75rem, 1.6vw, 1.5rem);
+  --max-width: 1760px;
+  --header-height: 4.5rem;
+
+  /* Corners stay almost square, like a printed page */
+  --radius: 2px;
+
+  /* One calm easing curve for everything */
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+}
+
+/* ---------- Reset ---------- */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  scroll-behavior: smooth;
+}
+
+/* Lenis (smooth scrolling) takes over scrolling, so the browser should not also smooth it */
+html.lenis,
+html.lenis body {
+  height: auto;
+}
+
+html.lenis {
+  scroll-behavior: auto;
+}
+
+.lenis.lenis-stopped {
+  overflow: hidden;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background-color: var(--page-bg);
+  color: var(--page-text);
+  font-family: var(--font-body);
+  font-size: var(--size-body);
+  font-weight: 400;
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+  overflow-x: hidden;
+  transition: background-color 1.2s var(--ease-in-out), color 1.2s var(--ease-in-out);
+}
+
+h1,
+h2,
+h3,
+h4,
+p,
+ul,
+ol,
+dl,
+dd,
+figure,
+blockquote,
+fieldset {
+  margin: 0;
+  padding: 0;
+}
+
+ul,
+ol {
+  list-style: none;
+}
+
+fieldset {
+  border: 0;
+  min-width: 0;
+}
+
+img,
+svg,
+canvas {
+  display: block;
+  max-width: 100%;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+
+button {
+  cursor: pointer;
+  background: none;
+  border: 0;
+  padding: 0;
+}
+
+em {
+  font-style: italic;
+}
+
+::selection {
+  background: var(--wet-umber);
+  color: var(--bone);
+}
+
+/* ---------- Text styles ---------- */
+
+/* The big serif used for headlines */
+.display {
+  font-family: var(--font-display);
+  font-weight: 400;
+  line-height: 0.92;
+  letter-spacing: -0.035em;
+}
+
+.display em {
+  font-style: italic;
+  letter-spacing: -0.02em;
+}
+
+/* Small uppercase labels, codes and numbers */
+.mono {
+  font-family: var(--font-mono);
+  font-size: var(--size-mono);
+  font-weight: 400;
+  line-height: 1.5;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.section-title {
+  font-family: var(--font-display);
+  font-size: var(--size-display);
+  font-weight: 400;
+  line-height: 0.95;
+  letter-spacing: -0.035em;
+}
+
+.section-title em {
+  font-style: italic;
+}
+
+.section-num {
+  color: var(--page-muted);
+}
+
+.section-lede {
+  max-width: 34ch;
+  font-size: var(--size-large);
+  line-height: 1.35;
+  letter-spacing: -0.01em;
+}
+
+/* ---------- Accessibility helpers ---------- */
+
+/* Hidden on screen, but still read out by screen readers */
+.visually-hidden {
+  position: absolute !important;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.skip-link {
+  position: fixed;
+  top: var(--space-3);
+  left: var(--space-3);
+  z-index: 1000;
+  padding: var(--space-2) var(--space-4);
+  background: var(--wet-umber);
+  color: var(--bone);
+  font-family: var(--font-mono);
+  font-size: var(--size-mono);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  transform: translateY(-200%);
+}
+
+.skip-link:focus {
+  transform: none;
+}
+
+/* A clear focus ring for keyboard users only */
+:focus-visible {
+  outline: 2px solid var(--kiln-orange);
+  outline-offset: 3px;
+  border-radius: var(--radius);
+}

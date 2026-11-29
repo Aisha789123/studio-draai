@@ -1,0 +1,6 @@
+<!-- Studio Draai favicon: a small vase silhouette in wet umber on raw clay. -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <rect width="64" height="64" rx="6" fill="#E9E1D3"/>
+  <path d="M27 10 h10 c0 2 -1.6 3 -3 4.4 c-0.8 4 2.4 7 6.4 11 c4.4 4.6 6.2 9.6 5.2 15.6 c-0.9 5.4 -3.4 9.6 -6.6 12 l1 1.6 h-16 l1 -1.6 c-3.2 -2.4 -5.7 -6.6 -6.6 -12 c-1 -6 0.8 -11 5.2 -15.6 c4 -4 7.2 -7 6.4 -11 c-1.4 -1.4 -3 -2.4 -3 -4.4 z" fill="#2B211B"/>
+  <path d="M20 54.6 h24" stroke="#2B211B" stroke-width="1.6"/>
+</svg>

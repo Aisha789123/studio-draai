@@ -1,0 +1,536 @@
+<!doctype html>
+<!--
+  Studio Draai - the one page of the website.
+  This file holds all the text and the structure of every section, in reading order.
+  The styling lives in ./css and the behaviour (3D vase, scroll story, forms) in ./js.
+  The collection pieces and workshop dates are filled in by JavaScript from ./js/data,
+  so there is only one place to change them.
+-->
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Studio Draai — Stoneware from Amsterdam-Noord</title>
+  <meta name="description" content="Studio Draai is the ceramics studio of Noor Vermeulen in Amsterdam-Noord. Wheel-thrown stoneware, fired to 1240 °C, and small wheel workshops for up to six people.">
+  <meta name="theme-color" content="#E9E1D3">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Studio Draai — Stoneware from Amsterdam-Noord">
+  <meta property="og:description" content="Bowls, cups, jugs and vases, thrown on the wheel and fired to 1240 °C. Small workshops, ten minutes by ferry from Centraal.">
+  <link rel="icon" href="./assets/favicon.svg" type="image/svg+xml">
+
+  <!-- Mark the page as "JavaScript is on" straight away, so the loader only shows when it can also hide again. -->
+  <script>document.documentElement.classList.add('js');</script>
+
+  <!-- Fonts: Zodiak (headlines) and Switzer (body) from Fontshare, IBM Plex Mono (labels) from Google Fonts. -->
+  <link rel="preconnect" href="https://api.fontshare.com" crossorigin>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://api.fontshare.com/v2/css?f[]=zodiak@400,500,700,400i&amp;f[]=switzer@300,400,500,600&amp;display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&amp;display=swap">
+
+  <link rel="stylesheet" href="./css/base.css">
+  <link rel="stylesheet" href="./css/layout.css">
+  <link rel="stylesheet" href="./css/sections.css">
+  <link rel="stylesheet" href="./css/motion.css">
+
+  <!-- Three.js is loaded as an ES module. The import map lets our files simply write: import * as THREE from 'three'. -->
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+      }
+    }
+  </script>
+
+  <!-- Animation and smooth scrolling. These are plain scripts that put gsap, ScrollTrigger and Lenis on the window. -->
+  <script defer src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/lenis@1.1.13/dist/lenis.min.js"></script>
+  <script type="module" src="./js/main.js"></script>
+</head>
+
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <!-- Loading screen: a small wheel turns while the 3D scene and fonts get ready. -->
+  <div class="loader" id="loader" aria-hidden="true">
+    <div class="loader__inner">
+      <svg class="loader__wheel" viewBox="0 0 120 120" width="72" height="72" aria-hidden="true">
+        <circle cx="60" cy="60" r="54" fill="none" stroke="currentColor" stroke-width="1"/>
+        <circle cx="60" cy="60" r="38" fill="none" stroke="currentColor" stroke-width="1" stroke-dasharray="2 6"/>
+        <circle cx="60" cy="60" r="20" fill="none" stroke="currentColor" stroke-width="1"/>
+        <path d="M60 6 L60 22" stroke="currentColor" stroke-width="1.5"/>
+        <circle cx="60" cy="60" r="3" fill="currentColor"/>
+      </svg>
+      <p class="loader__word">Centering…</p>
+      <p class="loader__count mono"><span id="loaderCount">000</span><span class="loader__total"> / 100</span></p>
+    </div>
+  </div>
+
+  <!-- One fixed 3D canvas behind the whole page. It is decoration only: everything it shows is also written in the text. -->
+  <canvas class="stage-canvas" id="stageCanvas" aria-hidden="true"></canvas>
+
+  <!-- Paper-like film grain over everything. -->
+  <div class="grain" aria-hidden="true"></div>
+
+  <!-- Small custom cursor for mouse users. The normal cursor stays visible. -->
+  <div class="cursor" id="cursor" aria-hidden="true"></div>
+
+  <header class="site-header" id="siteHeader">
+    <a class="wordmark" href="#top" aria-label="Studio Draai, back to top">Studio Draai</a>
+    <nav class="site-nav" aria-label="Main">
+      <ul class="site-nav__list">
+        <li><a class="link" href="#work">Work</a></li>
+        <li><a class="link" href="#process">Process</a></li>
+        <li><a class="link" href="#glazes">Glazes</a></li>
+        <li><a class="link" href="#make-yours">Make yours</a></li>
+        <li><a class="link" href="#workshops">Workshops</a></li>
+        <li><a class="link" href="#visit">Visit</a></li>
+      </ul>
+    </nav>
+    <a class="button button--solid site-header__cta" href="#workshops">Book a workshop</a>
+    <button class="menu-toggle" id="menuToggle" type="button" aria-expanded="false" aria-controls="mobileMenu">
+      <span class="menu-toggle__label">Menu</span>
+      <span class="menu-toggle__lines" aria-hidden="true"><span></span><span></span></span>
+    </button>
+  </header>
+
+  <!-- Full-screen menu for small screens. -->
+  <div class="mobile-menu" id="mobileMenu" hidden>
+    <nav aria-label="Mobile">
+      <ol class="mobile-menu__list">
+        <li><a href="#work"><span class="mono">01</span>Work</a></li>
+        <li><a href="#process"><span class="mono">02</span>Process</a></li>
+        <li><a href="#glazes"><span class="mono">03</span>Glazes</a></li>
+        <li><a href="#make-yours"><span class="mono">04</span>Make yours</a></li>
+        <li><a href="#workshops"><span class="mono">05</span>Workshops</a></li>
+        <li><a href="#visit"><span class="mono">06</span>Visit</a></li>
+      </ol>
+    </nav>
+    <div class="mobile-menu__foot mono">
+      <p>Kleiwerf 7, Amsterdam-Noord</p>
+      <p>Thu–Sat 11:00–17:00</p>
+    </div>
+  </div>
+
+  <main id="main">
+
+    <!-- HERO -->
+    <section class="hero" id="top" aria-labelledby="heroTitle">
+      <div class="hero__meta mono">
+        <p class="hero__coords">52.3986° N, 4.9147° E</p>
+        <p class="hero__est">Est. 2019</p>
+        <p class="hero__clay">Stoneware / 1240 °C</p>
+      </div>
+
+      <h1 class="hero__title display" id="heroTitle" data-split>
+        Round <em>things</em><br> from Noord.
+      </h1>
+
+      <div class="hero__bottom">
+        <p class="hero__intro" data-reveal>
+          Studio Draai is the workshop of Noor Vermeulen. Stoneware bowls, cups, jugs and vases,
+          thrown on the wheel in an old shipyard shed and fired to 1240 °C.
+          Ten minutes on the free ferry from Centraal.
+        </p>
+        <a class="scroll-hint mono" href="#process">
+          <span class="scroll-hint__line" aria-hidden="true"></span>Scroll to throw a pot
+        </a>
+      </div>
+
+      <div class="stage-anchor hero__stage" data-stage="hero" aria-hidden="true"></div>
+    </section>
+
+    <!-- (01) PROCESS: the pinned scroll story -->
+    <section class="process" id="process" aria-labelledby="processTitle">
+      <div class="process__pin">
+        <div class="process__head section-head">
+          <p class="section-num mono">(01)</p>
+          <h2 class="section-title" id="processTitle" data-split>From lump <em>to pot</em></h2>
+          <p class="section-lede">About 1.2 kg of clay, six steps, three days. This is how one vase gets made.</p>
+        </div>
+
+        <ol class="process__steps" id="processSteps">
+          <li class="process-step" data-step="0">
+            <p class="process-step__num display">01</p>
+            <div class="process-step__body">
+              <h3 class="process-step__title">Wedging</h3>
+              <p>Kneading, but for clay. Fifty turns of ram's head on the bench, until the air pockets are gone and the lump feels the same all the way through.</p>
+              <p class="process-step__meta mono">Bench · 5 min · No wheel yet</p>
+            </div>
+          </li>
+          <li class="process-step" data-step="1">
+            <p class="process-step__num display">02</p>
+            <div class="process-step__body">
+              <h3 class="process-step__title">Centering</h3>
+              <p>Wet hands, elbows on the knees, wheel at full speed. The clay pushes back until, quite suddenly, it doesn't. Beginners spend their first hour here. That's normal.</p>
+              <p class="process-step__meta mono">Wheel · 240 rpm · 2 min</p>
+            </div>
+          </li>
+          <li class="process-step" data-step="2">
+            <p class="process-step__num display">03</p>
+            <div class="process-step__body">
+              <h3 class="process-step__title">Opening</h3>
+              <p>Thumbs into the middle and down, stopping one finger's width above the wheel head. Go too deep and you find out three days later, when the bottom cracks.</p>
+              <p class="process-step__meta mono">Wheel · 180 rpm · Floor 8 mm</p>
+            </div>
+          </li>
+          <li class="process-step" data-step="3">
+            <p class="process-step__num display">04</p>
+            <div class="process-step__body">
+              <h3 class="process-step__title">Pulling</h3>
+              <p>Three pulls, sometimes four. Each one squeezes the wall thinner and lifts it higher. The wheel slows down as the pot gets taller.</p>
+              <p class="process-step__meta mono">Wheel · 120 rpm · Wall 6 mm</p>
+            </div>
+          </li>
+          <li class="process-step" data-step="4">
+            <p class="process-step__num display">05</p>
+            <div class="process-step__body">
+              <h3 class="process-step__title">Shaping</h3>
+              <p>A wooden rib outside, two fingers inside. The belly goes out, the neck comes in. It's the only part that feels a bit like drawing.</p>
+              <p class="process-step__meta mono">Wheel · 90 rpm · Rib and sponge</p>
+            </div>
+          </li>
+          <li class="process-step" data-step="5">
+            <p class="process-step__num display">06</p>
+            <div class="process-step__body">
+              <h3 class="process-step__title">Trimming</h3>
+              <p>One day later, leather-hard, the pot goes upside down on the wheel. A loop tool cuts the foot ring and shaves off the weight you don't need. Then it dries for a week.</p>
+              <p class="process-step__meta mono">Leather-hard · Loop tool · 12% shrinkage to come</p>
+            </div>
+          </li>
+        </ol>
+
+        <div class="process__progress" aria-hidden="true">
+          <span class="process__progress-label mono" id="processCounter">01 / 06</span>
+          <span class="process__progress-track"><span class="process__progress-bar" id="processBar"></span></span>
+        </div>
+
+        <div class="stage-anchor process__stage" data-stage="process" aria-hidden="true"></div>
+      </div>
+    </section>
+
+    <!-- (02) GLAZES -->
+    <section class="glazes" id="glazes" aria-labelledby="glazesTitle">
+      <div class="glazes__pin">
+        <div class="glazes__head section-head">
+          <p class="section-num mono">(02)</p>
+          <h2 class="section-title" id="glazesTitle" data-split>Five glazes, <em>mixed</em> in the back room</h2>
+          <p class="section-lede">
+            Every glaze is weighed out by hand from raw minerals, in buckets of ten litres.
+            This is how they look after firing. Before it, they all look like pale chalk.
+          </p>
+        </div>
+
+        <ul class="glaze-list" id="glazeList" aria-label="Choose a glaze to see it on the vase">
+          <!-- Filled in by js/story/glazes-section.js from js/scene/glazes.js -->
+        </ul>
+
+        <p class="glazes__current mono" id="glazeCurrent" aria-live="polite">GL-04 Celadon · Glossy</p>
+
+        <div class="stage-anchor glazes__stage" data-stage="glazes" aria-hidden="true"></div>
+      </div>
+    </section>
+
+    <!-- (03) KILN -->
+    <section class="kiln" id="kiln" aria-labelledby="kilnTitle">
+      <div class="kiln__pin">
+        <div class="kiln__head section-head">
+          <p class="section-num mono">(03)</p>
+          <h2 class="section-title" id="kilnTitle" data-split>Two days <em>in the fire</em></h2>
+          <p class="section-lede">
+            The gas kiln holds about forty pots. It climbs slowly to 1240 °C, cone 10,
+            where the glaze melts into glass and the clay turns to stone. Then nobody opens it for a day and a half.
+          </p>
+        </div>
+
+        <p class="kiln__temp display" aria-live="off">
+          <span class="kiln__temp-value" id="kilnTemp">20</span><span class="kiln__temp-unit">°C</span>
+        </p>
+        <p class="kiln__hour mono" id="kilnHour">Hour 00</p>
+
+        <ol class="kiln__timeline mono" id="kilnTimeline">
+          <li data-phase="bisque"><span>Bisque</span><span>1000 °C</span><span>9 h</span></li>
+          <li data-phase="glaze"><span>Glaze</span><span>1240 °C</span><span>11 h</span></li>
+          <li data-phase="cooling"><span>Cooling</span><span>to 60 °C</span><span>36 h</span></li>
+        </ol>
+
+        <p class="kiln__note">
+          Bisque first, to make the clay hard enough to glaze. Then the glaze firing,
+          with the air turned down near the top so the iron in the clay comes out as tiny dark specks.
+          The pot shrinks about 12% on the way.
+        </p>
+
+        <div class="stage-anchor kiln__stage" data-stage="kiln" aria-hidden="true"></div>
+      </div>
+    </section>
+
+    <!-- (04) WORK / COLLECTION -->
+    <section class="work" id="work" aria-labelledby="workTitle">
+      <div class="work__head section-head">
+        <p class="section-num mono">(04)</p>
+        <h2 class="section-title" id="workTitle" data-split>From the <em>last</em> firing</h2>
+        <p class="section-lede">
+          Six pieces from November. All one of a kind, all food safe and fine in the dishwasher,
+          although Noor would rather you didn't. Pick up in the studio, or shipping within the Netherlands for €9.
+        </p>
+      </div>
+
+      <ul class="work-grid" id="workGrid">
+        <!-- Filled in by js/story/collection.js from js/data/pieces.js -->
+      </ul>
+      <noscript><p class="work__noscript">The collection needs JavaScript to show. Email hallo@studiodraai.nl for the current list.</p></noscript>
+    </section>
+
+    <!-- (05) MAKE YOURS -->
+    <section class="make" id="make-yours" aria-labelledby="makeTitle">
+      <div class="make__head section-head">
+        <p class="section-num mono">(05)</p>
+        <h2 class="section-title" id="makeTitle" data-split>Make <em>yours</em></h2>
+        <p class="section-lede">
+          No wet hands needed. Move the sliders, pick a glaze, turn the pot. If you like it,
+          save it, and come and throw the real one in a workshop.
+        </p>
+      </div>
+
+      <div class="make__layout">
+        <form class="maker-tool" id="makerTool" aria-label="Shape your own vase">
+          <div class="maker-tool__sliders">
+            <div class="slider" data-param="height">
+              <label class="slider__label mono" for="sliderHeight">Height</label>
+              <output class="slider__value mono" for="sliderHeight" id="sliderHeightValue">28 cm</output>
+              <input class="slider__input" id="sliderHeight" type="range" min="0" max="100" value="55">
+            </div>
+            <div class="slider" data-param="bellyWidth">
+              <label class="slider__label mono" for="sliderBelly">Belly</label>
+              <output class="slider__value mono" for="sliderBelly" id="sliderBellyValue">Ø 16 cm</output>
+              <input class="slider__input" id="sliderBelly" type="range" min="0" max="100" value="55">
+            </div>
+            <div class="slider" data-param="bellyPosition">
+              <label class="slider__label mono" for="sliderBellyPosition">Belly position</label>
+              <output class="slider__value mono" for="sliderBellyPosition" id="sliderBellyPositionValue">40%</output>
+              <input class="slider__input" id="sliderBellyPosition" type="range" min="0" max="100" value="45">
+            </div>
+            <div class="slider" data-param="neckWidth">
+              <label class="slider__label mono" for="sliderNeck">Neck</label>
+              <output class="slider__value mono" for="sliderNeck" id="sliderNeckValue">Ø 7 cm</output>
+              <input class="slider__input" id="sliderNeck" type="range" min="0" max="100" value="35">
+            </div>
+            <div class="slider" data-param="lipFlare">
+              <label class="slider__label mono" for="sliderLip">Lip</label>
+              <output class="slider__value mono" for="sliderLip" id="sliderLipValue">+1 cm</output>
+              <input class="slider__input" id="sliderLip" type="range" min="0" max="100" value="40">
+            </div>
+          </div>
+
+          <fieldset class="maker-tool__glazes">
+            <legend class="mono">Glaze</legend>
+            <div class="maker-tool__swatches" id="makerSwatches">
+              <!-- Filled in by js/story/make-yours.js -->
+            </div>
+          </fieldset>
+
+          <div class="maker-tool__actions">
+            <button class="button button--line" type="button" id="surpriseButton">Surprise me</button>
+            <button class="button button--line" type="button" id="saveImageButton">Save image</button>
+          </div>
+        </form>
+
+        <div class="make__result">
+          <p class="make__name" id="makerName" aria-live="polite">
+            <span class="mono make__number">No. 0417</span>
+            <span class="make__title">“Tall Celadon vase”</span>
+          </p>
+          <p class="make__hint mono" id="makerHint">Drag the pot to turn it</p>
+        </div>
+
+        <div class="stage-anchor make__stage" data-stage="make" id="makeStage" aria-hidden="true"></div>
+      </div>
+    </section>
+
+    <!-- MAKER: about Noor -->
+    <section class="noor" id="noor" aria-labelledby="noorTitle">
+      <div class="noor__grid">
+        <p class="section-num mono noor__label">The maker</p>
+        <h2 class="visually-hidden" id="noorTitle">About Noor Vermeulen</h2>
+        <blockquote class="noor__quote display" data-split>
+          <p>“I wanted a job where you can see what you did at the end of the day. Turns out that takes about <em>three</em> days.”</p>
+        </blockquote>
+        <div class="noor__story">
+          <p>
+            Noor Vermeulen trained as a graphic designer and spent eight years moving logos two pixels to the left.
+            In 2015 she took an evening course in Haarlem, bought a second-hand Shimpo wheel the year after,
+            and in 2019 rented the shed at Kleiwerf 7, between a sailmaker and a boat that has been for sale since 2012.
+          </p>
+          <p>
+            She throws most mornings and glazes on Mondays. Everything is made in small batches, and
+            anything that comes out of the kiln wrong gets used at home or smashed for the garden path.
+          </p>
+        </div>
+        <dl class="noor__facts mono">
+          <div><dt>Years on the wheel</dt><dd data-count="11">11</dd></div>
+          <div><dt>Clay per month</dt><dd><span data-count="140">140</span> kg</dd></div>
+          <div><dt>Kiln firings so far</dt><dd data-count="312">312</dd></div>
+          <div><dt>Pots smashed for the path</dt><dd data-count="1870">1870</dd></div>
+        </dl>
+      </div>
+    </section>
+
+    <!-- (06) WORKSHOPS -->
+    <section class="workshops" id="workshops" aria-labelledby="workshopsTitle">
+      <div class="workshops__head section-head">
+        <p class="section-num mono">(06)</p>
+        <h2 class="section-title" id="workshopsTitle" data-split>Workshops, <em>six</em> at a time</h2>
+        <p class="section-lede">
+          Six wheels, six people, one teacher. Clay, tools, aprons, tea and one firing are included.
+          Your pots are ready to pick up about four weeks later.
+        </p>
+      </div>
+
+      <ol class="workshop-list" id="workshopList">
+        <!-- Filled in by js/story/workshops-section.js from js/data/workshops.js -->
+      </ol>
+      <p class="workshops__note mono">Prices include 21% VAT. Gift cards available in the studio.</p>
+    </section>
+
+    <!-- VISIT -->
+    <section class="visit" id="visit" aria-labelledby="visitTitle">
+      <div class="visit__grid">
+        <div class="visit__text">
+          <p class="section-num mono">Visit</p>
+          <h2 class="section-title" id="visitTitle" data-split>Across <em>the IJ</em></h2>
+          <dl class="visit__details">
+            <div>
+              <dt class="mono">Address</dt>
+              <dd>Kleiwerf 7<br>1033 Amsterdam-Noord</dd>
+            </div>
+            <div>
+              <dt class="mono">Open</dt>
+              <dd>Thursday to Saturday<br>11:00–17:00</dd>
+            </div>
+            <div>
+              <dt class="mono">Getting here</dt>
+              <dd>10 minutes with the free ferry from Centraal (the one to NDSM), then a 4 minute walk along the water.</dd>
+            </div>
+            <div>
+              <dt class="mono">Email</dt>
+              <dd><a class="link" href="mailto:hallo@studiodraai.nl">hallo@studiodraai.nl</a></dd>
+            </div>
+          </dl>
+        </div>
+
+        <figure class="visit__map">
+          <svg viewBox="0 0 600 420" role="img" aria-labelledby="mapTitle mapDesc">
+            <title id="mapTitle">Line map of the IJ</title>
+            <desc id="mapDesc">A simple drawing of the river IJ, with Centraal station on the south bank, the ferry line crossing the water, and a dot marking the studio on the north bank.</desc>
+            <!-- North bank -->
+            <path class="map__bank" d="M0 150 C 80 140, 140 160, 220 148 S 360 120, 440 134 S 560 150, 600 140"/>
+            <!-- South bank -->
+            <path class="map__bank" d="M0 268 C 90 262, 160 280, 250 272 S 400 250, 480 262 S 570 276, 600 270"/>
+            <!-- Water lines -->
+            <path class="map__water" d="M30 200 C 120 196, 200 210, 300 202 S 470 190, 570 200"/>
+            <path class="map__water" d="M60 224 C 150 220, 230 232, 320 226 S 480 214, 560 222"/>
+            <!-- Little harbour cut into the north bank -->
+            <path class="map__bank" d="M300 132 L 300 96 L 340 96 L 340 126"/>
+            <!-- Ferry line -->
+            <path class="map__ferry" id="mapFerry" d="M372 290 C 360 240, 340 200, 322 158"/>
+            <!-- Centraal -->
+            <rect class="map__block" x="342" y="292" width="78" height="22"/>
+            <text class="map__label" x="342" y="336">Centraal</text>
+            <!-- Studio -->
+            <circle class="map__dot-ring" cx="320" cy="150" r="14"/>
+            <circle class="map__dot" cx="320" cy="150" r="5"/>
+            <text class="map__label map__label--strong" x="250" y="80">Studio Draai</text>
+            <text class="map__label" x="40" y="128">Noord</text>
+            <text class="map__label map__label--water" x="120" y="246">IJ</text>
+            <text class="map__label" x="440" y="372">10 min, free ferry</text>
+            <path class="map__pointer" d="M436 366 L 380 312"/>
+          </svg>
+          <figcaption class="mono">Not to scale. Very much not to scale.</figcaption>
+        </figure>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer" id="footer">
+    <div class="site-footer__top">
+      <form class="newsletter" id="newsletterForm" novalidate>
+        <label class="newsletter__label" for="newsletterEmail">Kiln openings, about six times a year. No spam, just pots.</label>
+        <div class="newsletter__row">
+          <input class="newsletter__input" id="newsletterEmail" name="email" type="email" autocomplete="email" placeholder="your@email.nl" required>
+          <button class="button button--line button--light" type="submit">Sign up</button>
+        </div>
+        <p class="newsletter__message mono" id="newsletterMessage" aria-live="polite"></p>
+      </form>
+
+      <ul class="site-footer__links">
+        <li><a class="link" href="#work">Work</a></li>
+        <li><a class="link" href="#workshops">Workshops</a></li>
+        <li><a class="link" href="#visit">Visit</a></li>
+        <li><a class="link" href="mailto:hallo@studiodraai.nl">hallo@studiodraai.nl</a></li>
+      </ul>
+    </div>
+
+    <p class="site-footer__wordmark display" aria-hidden="true">Studio Draai</p>
+
+    <div class="site-footer__bottom mono">
+      <p>© 2026 Studio Draai</p>
+      <p>Kleiwerf 7, Amsterdam-Noord</p>
+      <p><a class="link" href="#top">Back to top</a></p>
+    </div>
+  </footer>
+
+  <!-- Side panel for one collection piece. Opened by js/story/collection.js -->
+  <dialog class="piece-panel" id="piecePanel" aria-labelledby="piecePanelTitle">
+    <div class="piece-panel__inner">
+      <button class="piece-panel__close mono" type="button" id="piecePanelClose">Close</button>
+      <div class="piece-panel__view" id="piecePanelView">
+        <img class="piece-panel__image" id="piecePanelImage" alt="">
+      </div>
+      <div class="piece-panel__info">
+        <p class="mono piece-panel__number" id="piecePanelNumber"></p>
+        <h2 class="piece-panel__title" id="piecePanelTitle"></h2>
+        <p class="piece-panel__note" id="piecePanelNote"></p>
+        <dl class="piece-panel__specs mono" id="piecePanelSpecs"></dl>
+        <p class="piece-panel__price" id="piecePanelPrice"></p>
+        <a class="button button--solid" id="piecePanelAction" href="mailto:hallo@studiodraai.nl">Reserve this piece</a>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- Booking form for a workshop. Opened by js/story/workshops-section.js -->
+  <dialog class="booking" id="bookingDialog" aria-labelledby="bookingTitle">
+    <form class="booking__form" id="bookingForm" novalidate>
+      <button class="booking__close mono" type="button" id="bookingClose">Close</button>
+      <p class="mono booking__kicker">Book a spot</p>
+      <h2 class="booking__title" id="bookingTitle">First time on the wheel</h2>
+
+      <div class="field">
+        <label class="field__label mono" for="bookingName">Name</label>
+        <input class="field__input" id="bookingName" name="name" type="text" autocomplete="name" required>
+        <p class="field__error" id="bookingNameError"></p>
+      </div>
+      <div class="field">
+        <label class="field__label mono" for="bookingEmail">Email</label>
+        <input class="field__input" id="bookingEmail" name="email" type="email" autocomplete="email" required>
+        <p class="field__error" id="bookingEmailError"></p>
+      </div>
+      <div class="field">
+        <label class="field__label mono" for="bookingDate">Date</label>
+        <select class="field__input field__select" id="bookingDate" name="date" required></select>
+        <p class="field__error" id="bookingDateError"></p>
+      </div>
+
+      <button class="button button--solid booking__submit" type="submit">Book my spot</button>
+      <p class="booking__small mono">You pay in the studio, on the day. Cancel up to 48 hours before, no questions.</p>
+    </form>
+    <div class="booking__success" id="bookingSuccess" hidden>
+      <p class="mono booking__kicker">Booked</p>
+      <p class="booking__success-title" id="bookingSuccessTitle">See you at the wheel.</p>
+      <p class="booking__success-text" id="bookingSuccessText"></p>
+      <button class="button button--line" type="button" id="bookingDone">Close</button>
+    </div>
+  </dialog>
+</body>
+</html>

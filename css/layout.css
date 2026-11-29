@@ -1,0 +1,552 @@
+/*
+  layout.css - the parts that every page section shares.
+  The fixed layers (3D canvas, grain, cursor, loader), the header and mobile menu,
+  buttons and links, the section spacing and the footer. Styling for the content of one
+  specific section lives in sections.css.
+*/
+
+/* ---------- Fixed layers ---------- */
+
+/* The single WebGL canvas sits behind all content and never catches clicks. */
+.stage-canvas {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+/* Everything else is stacked above the canvas. */
+.site-header,
+main,
+.site-footer {
+  position: relative;
+  z-index: 1;
+}
+
+/*
+  Film grain: an SVG noise texture (feTurbulence) at very low opacity.
+  It makes the flat colours feel a bit like paper or unglazed clay.
+*/
+.grain {
+  position: fixed;
+  inset: -50%;
+  z-index: 90;
+  width: 200%;
+  height: 200%;
+  pointer-events: none;
+  opacity: 0.07;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.17 0 0 0 0 0.13 0 0 0 0 0.1 0 0 0 1.4 -0.2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+/* The small custom cursor. Only shown for a real mouse, see motion.css. */
+.cursor {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 95;
+  width: 8px;
+  height: 8px;
+  margin: -4px 0 0 -4px;
+  border-radius: 50%;
+  background: var(--wet-umber);
+  pointer-events: none;
+  opacity: 0;
+  transition: width 0.35s var(--ease-out), height 0.35s var(--ease-out), margin 0.35s var(--ease-out),
+    background-color 0.35s var(--ease-out), opacity 0.3s;
+  mix-blend-mode: multiply;
+}
+
+.cursor.is-visible {
+  opacity: 1;
+}
+
+.cursor.is-hovering {
+  width: 44px;
+  height: 44px;
+  margin: -22px 0 0 -22px;
+  background: rgba(217, 98, 43, 0.35);
+}
+
+.cursor.is-dragging {
+  width: 64px;
+  height: 64px;
+  margin: -32px 0 0 -32px;
+  background: rgba(43, 33, 27, 0.14);
+}
+
+body.is-dark .cursor {
+  background: var(--bone);
+  mix-blend-mode: normal;
+}
+
+body.is-dark .cursor.is-hovering {
+  background: rgba(217, 98, 43, 0.5);
+}
+
+/* ---------- Loader ---------- */
+
+.loader {
+  display: none;
+}
+
+.js .loader {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  display: grid;
+  place-items: center;
+  background: var(--wet-umber);
+  color: var(--bone);
+  /* Safety net: even if every script fails, the loader fades away by itself. */
+  animation: loader-safety 0.6s 6s forwards;
+}
+
+.loader.is-done {
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.9s var(--ease-in-out), visibility 0s 0.9s;
+}
+
+.loader__inner {
+  display: grid;
+  justify-items: center;
+  gap: var(--space-4);
+}
+
+.loader__wheel {
+  animation: loader-spin 1.6s linear infinite;
+}
+
+.loader__word {
+  font-family: var(--font-display);
+  font-size: clamp(2rem, 4vw, 3rem);
+  font-style: italic;
+  letter-spacing: -0.02em;
+}
+
+.loader__count {
+  color: rgba(244, 239, 230, 0.6);
+  font-variant-numeric: tabular-nums;
+}
+
+.loader__count span:first-child {
+  color: var(--bone);
+}
+
+@keyframes loader-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes loader-safety {
+  to {
+    opacity: 0;
+    visibility: hidden;
+  }
+}
+
+/* ---------- Links and buttons ---------- */
+
+/* Text link with an underline that grows from left to right on hover */
+.link {
+  position: relative;
+  display: inline-block;
+  background-image: linear-gradient(currentColor, currentColor);
+  background-repeat: no-repeat;
+  background-position: 100% 100%;
+  background-size: 0 1px;
+  transition: background-size 0.5s var(--ease-out), color 0.3s;
+}
+
+.link:hover,
+.link:focus-visible {
+  background-position: 0 100%;
+  background-size: 100% 1px;
+}
+
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  min-height: 2.75rem;
+  padding: 0.7rem 1.15rem;
+  border-radius: var(--radius);
+  font-family: var(--font-mono);
+  font-size: var(--size-mono);
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  line-height: 1;
+  text-transform: uppercase;
+  white-space: nowrap;
+  transition: background-color 0.35s var(--ease-out), color 0.35s var(--ease-out),
+    border-color 0.35s var(--ease-out), transform 0.35s var(--ease-out);
+}
+
+/* The one filled button style, used for booking */
+.button--solid {
+  background: var(--wet-umber);
+  color: var(--bone);
+  border: 1px solid var(--wet-umber);
+}
+
+.button--solid:hover,
+.button--solid:focus-visible {
+  background: var(--kiln-orange);
+  border-color: var(--kiln-orange);
+  color: var(--kiln-night);
+}
+
+/* A plain rectangle with a thin border */
+.button--line {
+  border: 1px solid var(--line-strong);
+  color: inherit;
+}
+
+.button--line:hover,
+.button--line:focus-visible {
+  border-color: currentColor;
+  background: var(--wet-umber);
+  color: var(--bone);
+}
+
+.button--light {
+  border-color: rgba(244, 239, 230, 0.45);
+}
+
+.button--light:hover,
+.button--light:focus-visible {
+  background: var(--bone);
+  color: var(--kiln-night);
+}
+
+.button[disabled] {
+  opacity: 0.4;
+  pointer-events: none;
+}
+
+/* ---------- Header ---------- */
+
+.site-header {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 100;
+  display: flex;
+  align-items: center;
+  gap: var(--space-6);
+  height: var(--header-height);
+  padding: 0 var(--gutter);
+  color: var(--page-text);
+  transition: transform 0.6s var(--ease-out), color 1.2s var(--ease-in-out), background-color 0.4s;
+}
+
+/* A thin line and soft background appear once you scroll away from the top */
+.site-header::after {
+  content: '';
+  position: absolute;
+  left: var(--gutter);
+  right: var(--gutter);
+  bottom: 0;
+  height: 1px;
+  background: var(--page-line);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0.8s var(--ease-out);
+}
+
+.site-header.is-scrolled::after {
+  transform: scaleX(1);
+}
+
+.site-header.is-scrolled {
+  background: color-mix(in srgb, var(--page-bg) 82%, transparent);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+}
+
+.site-header.is-hidden {
+  transform: translateY(-100%);
+}
+
+.wordmark {
+  font-family: var(--font-display);
+  font-size: 1.5rem;
+  font-weight: 500;
+  letter-spacing: -0.03em;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.site-nav {
+  margin-left: auto;
+}
+
+.site-nav__list {
+  display: flex;
+  gap: clamp(1rem, 2vw, 2rem);
+  font-size: var(--size-small);
+}
+
+.site-nav__list a {
+  padding: var(--space-1) 0;
+}
+
+.menu-toggle {
+  display: none;
+  align-items: center;
+  gap: var(--space-3);
+  margin-left: auto;
+  min-height: 2.75rem;
+  padding: 0 0 0 var(--space-3);
+  font-family: var(--font-mono);
+  font-size: var(--size-mono);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.menu-toggle__lines {
+  display: grid;
+  gap: 6px;
+  width: 22px;
+}
+
+.menu-toggle__lines span {
+  display: block;
+  height: 1px;
+  background: currentColor;
+  transition: transform 0.5s var(--ease-out);
+}
+
+.menu-toggle[aria-expanded='true'] .menu-toggle__lines span:first-child {
+  transform: translateY(3.5px) rotate(20deg);
+}
+
+.menu-toggle[aria-expanded='true'] .menu-toggle__lines span:last-child {
+  transform: translateY(-3.5px) rotate(-20deg);
+}
+
+/* ---------- Mobile menu ---------- */
+
+.mobile-menu {
+  position: fixed;
+  inset: 0;
+  z-index: 99;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: calc(var(--header-height) + var(--space-6)) var(--gutter) var(--space-6);
+  background: var(--raw-clay);
+  color: var(--wet-umber);
+}
+
+.mobile-menu[hidden] {
+  display: none;
+}
+
+.mobile-menu__list li {
+  border-bottom: 1px solid var(--line);
+}
+
+.mobile-menu__list a {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-4);
+  padding: var(--space-2) 0;
+  font-family: var(--font-display);
+  font-size: clamp(2.5rem, 11vw, 4.5rem);
+  line-height: 1.05;
+  letter-spacing: -0.03em;
+}
+
+.mobile-menu__list a .mono {
+  color: var(--slip-grey-text);
+}
+
+.mobile-menu__foot {
+  display: grid;
+  gap: var(--space-1);
+  color: var(--slip-grey-text);
+}
+
+body.menu-open {
+  overflow: hidden;
+}
+
+body.menu-open .site-header {
+  color: var(--wet-umber);
+  background: transparent;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+
+body.menu-open .site-header::after {
+  transform: scaleX(0);
+}
+
+/* ---------- Sections ---------- */
+
+section {
+  position: relative;
+  padding: var(--space-9) var(--gutter);
+}
+
+/* Section titles get a number above them and a thin line on top */
+.section-head {
+  display: grid;
+  gap: var(--space-5);
+}
+
+/* The 12-column grid that most sections use */
+.grid-12 {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  column-gap: var(--column-gap);
+}
+
+/* A stage anchor marks where the 3D pot should sit for that section. It is an empty box. */
+.stage-anchor {
+  pointer-events: none;
+}
+
+/* When WebGL is not available, the anchors show a drawn vase instead (added by js/main.js) */
+.stage-fallback {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+/* ---------- Footer ---------- */
+
+.site-footer {
+  padding: var(--space-9) var(--gutter) var(--space-5);
+  background: var(--kiln-night);
+  color: var(--bone);
+  overflow: hidden;
+}
+
+.site-footer__top {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  column-gap: var(--column-gap);
+  row-gap: var(--space-7);
+  align-items: end;
+}
+
+.newsletter {
+  grid-column: 1 / span 6;
+  display: grid;
+  gap: var(--space-4);
+}
+
+.newsletter__label {
+  max-width: 24ch;
+  font-family: var(--font-display);
+  font-size: var(--size-large);
+  line-height: 1.25;
+  letter-spacing: -0.01em;
+}
+
+.newsletter__row {
+  display: flex;
+  gap: var(--space-3);
+  max-width: 32rem;
+}
+
+.newsletter__input {
+  flex: 1;
+  min-width: 0;
+  min-height: 2.75rem;
+  padding: 0 0 0 0;
+  background: transparent;
+  border: 0;
+  border-bottom: 1px solid rgba(244, 239, 230, 0.45);
+  border-radius: 0;
+  color: var(--bone);
+  font-size: var(--size-body);
+}
+
+.newsletter__input::placeholder {
+  color: rgba(244, 239, 230, 0.45);
+}
+
+.newsletter__input:focus {
+  outline: none;
+  border-bottom-color: var(--kiln-orange);
+}
+
+.newsletter__message {
+  min-height: 1.5em;
+  color: rgba(244, 239, 230, 0.75);
+}
+
+.newsletter__message.is-error {
+  color: #F0A77F;
+}
+
+.site-footer__links {
+  grid-column: 9 / span 4;
+  display: grid;
+  gap: var(--space-2);
+  justify-items: start;
+}
+
+.site-footer__wordmark {
+  margin: var(--space-8) 0 var(--space-5);
+  font-size: 16.2vw;
+  line-height: 0.8;
+  letter-spacing: -0.055em;
+  white-space: nowrap;
+  text-align: center;
+  color: var(--bone);
+}
+
+.site-footer__bottom {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding-top: var(--space-4);
+  border-top: 1px solid var(--line-light);
+  color: rgba(244, 239, 230, 0.6);
+}
+
+/* ---------- Responsive ---------- */
+
+@media (max-width: 1080px) {
+  .site-nav,
+  .site-header__cta {
+    display: none;
+  }
+
+  .menu-toggle {
+    display: inline-flex;
+  }
+}
+
+@media (max-width: 760px) {
+  :root {
+    --header-height: 3.75rem;
+  }
+
+  section {
+    padding: var(--space-8) var(--gutter);
+  }
+
+  .wordmark {
+    font-size: 1.3rem;
+  }
+
+  .newsletter,
+  .site-footer__links {
+    grid-column: 1 / -1;
+  }
+
+  .site-footer__wordmark {
+    margin-top: var(--space-7);
+  }
+}

@@ -1,0 +1,106 @@
+/*
+  motion.css - helpers for the animations, and the rules for people who prefer less motion.
+  The real animation work happens in JavaScript (GSAP). This file only sets the starting
+  state of things that will be animated, and only when the class .has-motion is on <html>
+  (js/main.js adds it when GSAP loaded and the visitor did not ask for reduced motion).
+  So if the scripts fail, nothing stays hidden.
+*/
+
+/* ---------- Split headlines ---------- */
+
+/* js/utils/split-text.js wraps every word in two spans: a mask that hides overflow, and the word that slides up. */
+.split-mask {
+  display: inline-block;
+  overflow: hidden;
+  /* A little padding so letters like g and y and the italic slant are not cut off */
+  padding: 0.06em 0.04em 0.12em;
+  margin: -0.06em -0.04em -0.12em;
+  vertical-align: top;
+}
+
+.split-word {
+  display: inline-block;
+  will-change: transform;
+}
+
+.has-motion [data-split]:not(.is-revealed) .split-word {
+  transform: translateY(110%);
+}
+
+/* ---------- Fade-in blocks ---------- */
+
+.has-motion [data-reveal]:not(.is-revealed) {
+  opacity: 0;
+  transform: translateY(28px);
+}
+
+/* ---------- Process steps ---------- */
+
+/* Only the active step is visible while the process section is pinned */
+.has-motion .process:not(.is-static) .process-step {
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.6s var(--ease-out), visibility 0s 0.6s;
+}
+
+.has-motion .process:not(.is-static) .process-step.is-active {
+  opacity: 1;
+  visibility: visible;
+  transition: opacity 0.7s var(--ease-out) 0.1s, visibility 0s;
+}
+
+.has-motion .process:not(.is-static) .process-step .process-step__num,
+.has-motion .process:not(.is-static) .process-step .process-step__body {
+  transform: translateY(24px);
+  transition: transform 0.8s var(--ease-out);
+}
+
+.has-motion .process:not(.is-static) .process-step.is-active .process-step__num,
+.has-motion .process:not(.is-static) .process-step.is-active .process-step__body {
+  transform: none;
+}
+
+.has-motion .process:not(.is-static) .process-step.is-active .process-step__body {
+  transition-delay: 0.08s;
+}
+
+/* Without the pinned story (no JavaScript at all) every step shows as a list */
+html:not(.has-motion) .process-step {
+  position: relative;
+}
+
+/* ---------- Custom cursor ---------- */
+
+/* Only for a real mouse. Touch screens never see it. */
+@media (hover: none), (pointer: coarse) {
+  .cursor {
+    display: none;
+  }
+}
+
+/* ---------- Reduced motion ---------- */
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    transition-delay: 0s !important;
+  }
+
+  .loader__wheel,
+  .scroll-hint__line::after,
+  .map__dot-ring {
+    animation: none !important;
+  }
+
+  .cursor {
+    display: none;
+  }
+}
