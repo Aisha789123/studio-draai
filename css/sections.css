@@ -1594,7 +1594,8 @@ body.is-dark {
 
   .process.is-static .process__stage {
     position: relative;
-    top: 0;
+    inset: auto;
+    width: auto;
     grid-row: 2;
     height: 50vh;
   }
