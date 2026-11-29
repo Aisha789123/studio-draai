@@ -166,12 +166,12 @@ function sampleSmoothCurve(controlPoints, count) {
   The ridges fade out near the foot (that part gets trimmed) and right at the lip.
 */
 function throwingLineOffset(height, shape, strength) {
-  const ridgeSpacing = clamp(shape.height / 16, 0.035, 0.06);
+  const ridgeSpacing = clamp(shape.height / 18, 0.03, 0.055);
   const frequency = (Math.PI * 2) / ridgeSpacing;
   const wave = Math.sin(height * frequency) + 0.35 * Math.sin(height * frequency * 2.3 + 1.7);
   const relativeHeight = height / shape.height;
   const fade = smoothstep(0.06, 0.2, relativeHeight) * (1 - smoothstep(0.9, 0.99, relativeHeight));
-  const amplitude = 0.0022 * strength * shape.throwingLines;
+  const amplitude = 0.0011 * strength * shape.throwingLines;
   return wave * amplitude * fade;
 }
 
@@ -237,7 +237,8 @@ export function buildVaseProfile(shapeInput, detail = profileDetail.desktop) {
   }
 
   // Part 4: the inside wall, going down. It follows the outside, minus the wall thickness.
-  const floorHeight = Math.max(shape.height * 0.05, shape.wallThickness * 1.8);
+  // The inside floor is a bit thicker than the wall, but never more than a third of the pot.
+  const floorHeight = Math.max(shape.height * 0.05, Math.min(shape.wallThickness * 1.8, shape.height * 0.3));
   const insideBottomRadius = Math.max(outerRadiusAtHeight(outerPoints, floorHeight) - shape.wallThickness, 0);
   const filletSize = Math.min(shape.wallThickness * 1.6, insideBottomRadius * 0.5);
   const wallBottom = floorHeight + filletSize;

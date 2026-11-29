@@ -1,8 +1,14 @@
 /*
   main.js - starts everything in the right order.
-  First the parts that work without any library (the lists, forms and header), so the page
-  is complete even if a script from the internet fails. Then the 3D stage and the scroll
-  story are added on top. index.html loads only this file; it imports the rest.
+  1. The parts that work without any library (lists, forms, header), so the page is
+     complete even if a script from the internet fails to load.
+  2. Smooth scrolling (Lenis) connected to the scroll animations (GSAP ScrollTrigger).
+  3. The 3D stage and the pot, and the sections that control the pot.
+  index.html loads only this file; it imports the rest.
+
+  The "look director" below decides what the pot looks like. Every section that has a
+  stage anchor (hero, process, glazes, kiln, make) can say which shape, glaze and heat it
+  wants. When you scroll into a section, its look is applied to the pot.
 */
 
 import { initHeader } from './story/header.js';
@@ -10,44 +16,57 @@ import { initCollection } from './story/collection.js';
 import { initWorkshops } from './story/workshops-section.js';
 import { initNewsletter } from './story/newsletter.js';
 import { initGlazesSection } from './story/glazes-section.js';
+import { initProcess, processSteps, finishedVaseShape } from './story/process.js';
 import { createStage, isWebGLAvailable } from './scene/stage.js';
 import { createVase } from './scene/vase.js';
 import { buildSilhouettePath } from './scene/vase-shape.js';
-import { isMobileScreen, prefersReducedMotion } from './utils/helpers.js';
+import { rawClay } from './scene/glazes.js';
+import { dampingFactor, isMobileScreen, lerp, prefersReducedMotion } from './utils/helpers.js';
 
 // How the wheel and the spinning behave in each section (see data-stage in index.html).
 // wheel: 1 shows the potter's wheel, 0 puts the pot on the floor. spin: turning speed in radians per second.
+// The process section changes its own spin while you scroll.
 const stageSections = {
   hero: { wheel: 1, spin: 1.3 },
-  process: { wheel: 1, spin: 2.4 },
+  process: { wheel: 1, spin: 0.5 },
   glazes: { wheel: 0, spin: 0.35 },
   kiln: { wheel: 0, spin: 0.16 },
   make: { wheel: 0, spin: 0.3 }
 };
 
-// The lump of clay in the hero, straight out of the bag.
-const lumpShape = {
-  height: 0.4,
-  footWidth: 0.3,
-  bellyWidth: 0.34,
-  bellyPosition: 0.3,
-  neckWidth: 0,
-  lipFlare: 0,
-  wallThickness: 0.2,
-  lumpiness: 1,
-  footRing: 0,
-  throwingLines: 0
-};
+// ---------- Smooth scrolling ----------
 
-// Scroll to an element. Later this uses smooth scrolling from Lenis.
-function scrollToElement(target) {
-  target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+let lenis = null;
+
+// Connect Lenis (smooth scrolling) to GSAP, so the scroll animations hear every scroll step.
+function setUpSmoothScrolling() {
+  window.gsap.registerPlugin(window.ScrollTrigger);
+  if (!window.Lenis) {
+    return;
+  }
+  lenis = new window.Lenis({ duration: 1.15, smoothWheel: true });
+  lenis.on('scroll', window.ScrollTrigger.update);
+  window.gsap.ticker.add((time) => {
+    lenis.raf(time * 1000);
+  });
+  window.gsap.ticker.lagSmoothing(0);
 }
+
+// Scroll to an element, smoothly when possible.
+function scrollToElement(target) {
+  if (lenis) {
+    lenis.scrollTo(target, { duration: 1.6 });
+  } else {
+    target.scrollIntoView({ behavior: prefersReducedMotion() ? 'auto' : 'smooth', block: 'start' });
+  }
+}
+
+// ---------- 3D ----------
 
 // Without WebGL: put a flat drawing of a vase in every stage anchor instead of the 3D pot.
 function showFallbackDrawings() {
   document.body.classList.add('no-webgl');
-  const path = buildSilhouettePath({ height: 0.95, bellyWidth: 0.3, neckWidth: 0.1, lipFlare: 0.04 }, 400, 500, 0.12);
+  const path = buildSilhouettePath(finishedVaseShape, 400, 500, 0.12);
   document.querySelectorAll('[data-stage]').forEach((anchor) => {
     anchor.innerHTML = `
       <svg class="stage-fallback" viewBox="0 0 400 500" aria-hidden="true">
@@ -67,33 +86,129 @@ function setUpStage({ isMobile, reducedMotion }) {
     const stage = createStage(canvas, { sections: stageSections, isMobile, reducedMotion });
     const vase = createVase({ isMobile });
     stage.potHolder.add(vase.mesh);
-    vase.setShape(lumpShape, { instant: true });
-    vase.setWetness(0.6);
-    stage.onFrame((deltaSeconds) => vase.update(deltaSeconds));
     return { stage, vase };
   } catch (error) {
     return null;
   }
 }
 
+/*
+  The look director. "looks" has one function per section that returns what the pot
+  should look like there: { shape, glaze, wetness, heat, firing }.
+  - When the active section changes, its look is applied.
+  - A section can call refresh(name) when its own look changes (for example while scrolling).
+  Wetness, heat and firing are eased every frame, so nothing jumps.
+*/
+function createLookDirector(stage, vase, looks) {
+  const current = { wetness: 0.6, heat: 0, firing: 1 };
+  let target = { wetness: 0.6, heat: 0, firing: 1 };
+  let activeName = null;
+
+  function apply(name, { instant = false } = {}) {
+    const getLook = looks[name];
+    if (!getLook) {
+      return;
+    }
+    const look = getLook();
+    vase.setShape(look.shape, { instant, speed: look.morphSpeed || 6 });
+    vase.setGlaze(look.glaze || rawClay, { instant });
+    target = {
+      wetness: look.wetness || 0,
+      heat: look.heat || 0,
+      firing: look.firing === undefined ? 1 : look.firing
+    };
+    if (instant) {
+      Object.assign(current, target);
+    }
+  }
+
+  stage.onSectionChange((name) => {
+    activeName = name;
+    apply(name);
+  });
+
+  stage.onFrame((deltaSeconds) => {
+    const factor = dampingFactor(4, deltaSeconds);
+    current.wetness = lerp(current.wetness, target.wetness, factor);
+    // Heat follows quickly: the kiln section drives it directly with the scroll.
+    current.heat = lerp(current.heat, target.heat, dampingFactor(10, deltaSeconds));
+    current.firing = lerp(current.firing, target.firing, dampingFactor(8, deltaSeconds));
+    vase.setWetness(current.wetness);
+    vase.setHeat(current.heat);
+    vase.setFiring(current.firing);
+    stage.setHeat(current.heat);
+    vase.update(deltaSeconds);
+  });
+
+  return {
+    // Re-apply a section's look, but only if that section is the one on screen.
+    refresh(name) {
+      if (name === activeName) {
+        apply(name);
+      }
+    },
+    applyNow(name) {
+      activeName = name;
+      apply(name, { instant: true });
+    }
+  };
+}
+
+// ---------- Start ----------
+
 function start() {
   const isMobile = isMobileScreen();
   const reducedMotion = prefersReducedMotion();
+  const hasMotionLibraries = Boolean(window.gsap && window.ScrollTrigger);
+  const useMotion = hasMotionLibraries && !reducedMotion;
 
+  if (useMotion) {
+    document.documentElement.classList.add('has-motion');
+    setUpSmoothScrolling();
+  }
+
+  // 1. Content that does not need any library
   initHeader({ scrollTo: scrollToElement });
   initCollection();
   initWorkshops();
   initNewsletter();
-  initGlazesSection();
 
-  // The process steps show as a simple list until the scroll story takes over.
-  document.querySelector('.process').classList.add('is-static');
-
+  // 2. The 3D stage
   const scene = setUpStage({ isMobile, reducedMotion });
+  let director = null;
+
+  // 3. The sections that control the pot. Each one reports its look to the director.
+  const process = initProcess({
+    stageSettings: stageSections.process,
+    isMobile,
+    reducedMotion: !useMotion,
+    onLookChange: () => director && director.refresh('process')
+  });
+
+  const glazesSection = initGlazesSection({
+    onGlazeChange: () => director && director.refresh('glazes')
+  });
+
   if (scene) {
+    const heroStep = processSteps[0];
+    director = createLookDirector(scene.stage, scene.vase, {
+      hero: () => ({
+        shape: reducedMotion ? finishedVaseShape : heroStep.shape,
+        wetness: reducedMotion ? 0 : 0.6
+      }),
+      process: () => ({ ...process.getLook(), morphSpeed: 9 }),
+      glazes: () => ({ shape: finishedVaseShape, glaze: glazesSection.getActiveGlaze() }),
+      kiln: () => ({ shape: finishedVaseShape, glaze: glazesSection.getActiveGlaze() }),
+      make: () => ({ shape: finishedVaseShape, glaze: glazesSection.getActiveGlaze() })
+    });
+    director.applyNow('hero');
     scene.stage.start();
   } else {
     showFallbackDrawings();
+  }
+
+  if (useMotion) {
+    window.ScrollTrigger.refresh();
   }
 
   document.getElementById('loader').classList.add('is-done');

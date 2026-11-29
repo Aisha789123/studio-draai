@@ -19,7 +19,7 @@ const potTilt = 0.24; // radians, about 14 degrees: enough to look into the pot
 
 // The size of the "composition" (pot plus wheel) in 3D units, used to fit it inside an anchor box.
 const compositionHeight = 1.5;
-const compositionWidth = 1.7;
+const compositionWidth = 1.6;
 
 // Height of the wheel head. The pot stands on top of it.
 const wheelHeadHeight = 0.06;
@@ -121,19 +121,19 @@ function createWheel() {
 
   // The splash pan profile, spun around like a pot: a shallow open tub.
   const panProfile = [
-    new THREE.Vector2(0.52, -0.17),
-    new THREE.Vector2(0.68, -0.17),
-    new THREE.Vector2(0.76, -0.14),
-    new THREE.Vector2(0.8, -0.07),
-    new THREE.Vector2(0.81, -0.04),
-    new THREE.Vector2(0.835, -0.035),
-    new THREE.Vector2(0.845, -0.05),
-    new THREE.Vector2(0.83, -0.1),
-    new THREE.Vector2(0.76, -0.2),
-    new THREE.Vector2(0.52, -0.21)
+    new THREE.Vector2(0, -0.17),
+    new THREE.Vector2(0.62, -0.17),
+    new THREE.Vector2(0.69, -0.15),
+    new THREE.Vector2(0.73, -0.08),
+    new THREE.Vector2(0.74, -0.045),
+    new THREE.Vector2(0.765, -0.04),
+    new THREE.Vector2(0.775, -0.055),
+    new THREE.Vector2(0.76, -0.11),
+    new THREE.Vector2(0.7, -0.2),
+    new THREE.Vector2(0, -0.2)
   ];
   const panMaterial = new THREE.MeshStandardMaterial({
-    color: '#5a5049',
+    color: '#6b6058',
     roughness: 0.7,
     metalness: 0,
     side: THREE.DoubleSide,
@@ -211,16 +211,16 @@ export function createStage(canvas, options) {
     new THREE.ShadowMaterial({ color: '#2B211B', opacity: 0.2 })
   );
   floor.rotation.x = -Math.PI / 2;
-  floor.position.y = -0.215;
+  floor.position.y = -0.205;
   floor.receiveShadow = true;
   tiltGroup.add(floor);
 
   // ---------- Lights ----------
   // Like a studio with one big window: a warm key light from the side, and a low soft fill.
-  const hemisphereLight = new THREE.HemisphereLight('#fff1e0', '#4a3b30', 0.45);
+  const hemisphereLight = new THREE.HemisphereLight('#fff1e0', '#4a3b30', 0.38);
   scene.add(hemisphereLight);
 
-  const keyLight = new THREE.DirectionalLight('#ffe2c2', 1.8);
+  const keyLight = new THREE.DirectionalLight('#ffe2c2', 1.3);
   keyLight.castShadow = true;
   keyLight.shadow.mapSize.set(isMobile ? 1024 : 2048, isMobile ? 1024 : 2048);
   keyLight.shadow.bias = -0.0004;
@@ -399,13 +399,17 @@ export function createStage(canvas, options) {
     glow.material.opacity = clamp(heatAmount, 0, 1) * 0.95;
     glow.visible = heatAmount > 0.002;
     kilnLight.intensity = heatAmount * 9 * anchorGroup.scale.x;
-    keyLight.intensity = lerp(1.8, 0.9, clamp(heatAmount * 1.4, 0, 1));
+    keyLight.intensity = lerp(1.3, 0.7, clamp(heatAmount * 1.4, 0, 1));
 
     updateLights();
 
     frameCallbacks.forEach((callback) => callback(deltaSeconds, elapsed));
     renderer.render(scene, camera);
   }
+
+  // When GSAP is there, we draw on its "ticker" (its frame clock), right after smooth scrolling
+  // has moved the page. Then the pot and the page always move in the same frame.
+  const useGsapTicker = Boolean(window.gsap);
 
   function loop() {
     if (!isRunning) {
@@ -421,12 +425,18 @@ export function createStage(canvas, options) {
     }
     isRunning = true;
     clock.getDelta();
-    frameRequest = window.requestAnimationFrame(loop);
+    if (useGsapTicker) {
+      window.gsap.ticker.add(renderFrame);
+    } else {
+      frameRequest = window.requestAnimationFrame(loop);
+    }
   }
 
   function stop() {
     isRunning = false;
-    if (frameRequest) {
+    if (useGsapTicker) {
+      window.gsap.ticker.remove(renderFrame);
+    } else if (frameRequest) {
       window.cancelAnimationFrame(frameRequest);
     }
   }
