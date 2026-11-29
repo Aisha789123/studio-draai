@@ -150,7 +150,7 @@ function createWheel() {
 /*
   createStage builds everything and starts nothing yet. Call start() to begin drawing.
   options:
-    sections: settings per anchor name, for example { hero: { wheel: 1, spin: 1.4 } }
+    sections: settings per anchor name, for example { hero: { wheel: 1, spin: 1.4, zoom: 1 } }
     isMobile: lighter settings for phones
     reducedMotion: no spinning and no gliding
 */
@@ -372,6 +372,8 @@ export function createStage(canvas, options) {
       const sectionName = active.element.getAttribute('data-stage');
       const settings = sections[sectionName] || {};
       const jump = placeOnAnchor(active.rect);
+      // Without the wheel, the pot can be shown a little bigger.
+      targetScale *= settings.zoom || 1;
 
       if (sectionName !== activeSection) {
         activeSection = sectionName;
