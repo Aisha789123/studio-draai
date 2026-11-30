@@ -1543,15 +1543,17 @@ body.is-dark .site-header .button--solid:focus-visible {
   }
 
   .hero__stage {
-    top: calc(var(--header-height) + 4.5rem);
-    left: 10vw;
+    top: calc(var(--header-height) + 3rem);
+    left: 8vw;
     right: auto;
-    width: 80vw;
-    height: 40svh;
+    width: 84vw;
+    height: 36svh;
   }
 
+  /* Two lines on phones ("Round things / from Noord."), so the pot gets the space above */
   .hero__title {
-    font-size: clamp(3.4rem, 16.5vw, 6rem);
+    max-width: none;
+    font-size: 13.6vw;
   }
 
   .hero__intro {

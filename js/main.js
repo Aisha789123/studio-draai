@@ -232,7 +232,16 @@ async function start() {
     canPin: useMotion,
     isMobile,
     scrollToPosition,
-    onGlazeChange: () => director && director.refresh('glazes')
+    onGlazeChange: (glaze) => {
+      if (director) {
+        director.refresh('glazes');
+      }
+      // Without 3D, colour the flat drawing in the glazes section instead.
+      const flatPot = document.querySelector('.glazes__stage .stage-fallback path');
+      if (flatPot) {
+        flatPot.setAttribute('fill', glaze.colour);
+      }
+    }
   });
 
   const kiln = initKiln({
@@ -274,6 +283,7 @@ async function start() {
     scene.stage.start();
   } else {
     showFallbackDrawings();
+    glazesSection.selectGlaze(glazesSection.getActiveIndex(), { force: true });
     // The make-yours tool draws its own flat pot; redraw it over the general fallback.
     makeYours.refresh();
   }

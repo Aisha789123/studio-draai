@@ -33,8 +33,8 @@ export function initGlazesSection({ onGlazeChange, scrollToPosition, canPin, isM
   const buttons = Array.from(list.querySelectorAll('.glaze-swatch'));
 
   // Mark one glaze as chosen, update the label, and tell the 3D vase.
-  function selectGlaze(index) {
-    if (index === activeIndex) {
+  function selectGlaze(index, { force = false } = {}) {
+    if (index === activeIndex && !force) {
       return;
     }
     activeIndex = index;
@@ -83,6 +83,7 @@ export function initGlazesSection({ onGlazeChange, scrollToPosition, canPin, isM
 
   return {
     selectGlaze,
-    getActiveGlaze: () => glazes[activeIndex]
+    getActiveGlaze: () => glazes[activeIndex],
+    getActiveIndex: () => activeIndex
   };
 }

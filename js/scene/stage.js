@@ -259,6 +259,7 @@ export function createStage(canvas, options) {
   let isRunning = false;
   let frameRequest = null;
   let hasPlacedOnce = false;
+  let hasDrawnOffscreen = false;
   const targetPosition = new THREE.Vector3();
   let targetScale = 1;
   const intro = { amount: 1 };
@@ -384,6 +385,8 @@ export function createStage(canvas, options) {
 
     fitComposition();
     const active = findActiveAnchor();
+    // Is the pot's box completely off screen (with some room for its shadow)?
+    const isOffscreen = !active || active.rect.bottom < -150 || active.rect.top > window.innerHeight + 150;
     if (active) {
       const sectionName = active.element.getAttribute('data-stage');
       const settings = sections[sectionName] || {};
@@ -426,6 +429,13 @@ export function createStage(canvas, options) {
     updateLights();
 
     frameCallbacks.forEach((callback) => callback(deltaSeconds, elapsed));
+
+    // While the pot is off screen (for example in the collection or workshops), drawing it is
+    // wasted work. Draw one last frame to clear it away, then skip drawing until it comes back.
+    if (isOffscreen && hasDrawnOffscreen) {
+      return;
+    }
+    hasDrawnOffscreen = isOffscreen;
     renderer.render(scene, camera);
   }
 
