@@ -461,6 +461,7 @@ export function createStage(canvas, options) {
   let activeSection = null;
   let wheelAmount = 1;
   let heatAmount = 0;
+  let darkAmount = 0;
   let spinVelocity = 0;
   let dragVelocity = 0;
   let isRunning = false;
@@ -642,6 +643,15 @@ export function createStage(canvas, options) {
       potHolder.rotation.z = (1 - intro.drop) * 0.18;
       potHolder.scale.set(1 + intro.squash * 0.12, 1 - intro.squash * 0.2, 1 + intro.squash * 0.12);
       updatePotContactShadow();
+
+      // On a dark section, the shadows on the floor would look like grey smudges: fade them out,
+      // quickly, together with the dark edge of the section.
+      darkAmount = lerp(darkAmount, settings.dark || 0, shouldJump ? 1 : dampingFactor(9, deltaSeconds));
+      const shadowStrength = 1 - darkAmount;
+      floor.material.opacity = 0.2 * shadowStrength;
+      potContactShadow.material.opacity *= shadowStrength;
+      panContactShadow.material.opacity *= shadowStrength;
+      hemisphereLight.intensity = lerp(0.38, 0.22, darkAmount);
 
       // Spinning: ease towards the speed this section wants, plus any push from dragging.
       // During the intro the wheel starts still and slowly comes up to speed.

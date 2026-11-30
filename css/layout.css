@@ -17,6 +17,20 @@
   pointer-events: none;
 }
 
+/*
+  The kiln's dark background. A fixed layer behind the canvas; js/story/kiln.js cuts it
+  (clip-path) to exactly where the kiln section is on screen. So the dark rises with the
+  section's edge like a curtain, and the 3D pot is drawn on top of it.
+*/
+.dark-curtain {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background: var(--kiln-night);
+  clip-path: inset(100% 0 0 0);
+}
+
 /* Everything else is stacked above the canvas. */
 .site-header,
 main,
@@ -240,7 +254,8 @@ body.is-dark .cursor.is-hovering {
   height: var(--header-height);
   padding: 0 var(--gutter);
   color: var(--page-text);
-  transition: transform 0.6s var(--ease-out), color 1.2s var(--ease-in-out), background-color 0.4s;
+  /* The colour switch is quick, so the header is never half light, half dark for long */
+  transition: transform 0.6s var(--ease-out), color 0.25s linear, background-color 0.25s linear;
 }
 
 /* A thin line and soft background appear once you scroll away from the top */

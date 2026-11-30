@@ -9,7 +9,32 @@
 // How far you need to scroll before the header starts hiding, in pixels.
 const hideAfter = 120;
 
+/*
+  The header floats over the page, so it must switch to light text when a dark section
+  (the kiln or the footer) slides underneath it. We watch a thin strip at the top of the
+  window: when a dark section is in that strip, the body gets .is-dark.
+*/
+function watchDarkSections() {
+  const darkSections = document.querySelectorAll('.kiln, .site-footer');
+  const underHeader = new Set();
+  const observer = new IntersectionObserver(
+    (entries) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) {
+          underHeader.add(entry.target);
+        } else {
+          underHeader.delete(entry.target);
+        }
+      });
+      document.body.classList.toggle('is-dark', underHeader.size > 0);
+    },
+    { rootMargin: '0px 0px -95% 0px' }
+  );
+  darkSections.forEach((section) => observer.observe(section));
+}
+
 export function initHeader({ scrollTo }) {
+  watchDarkSections();
   const header = document.getElementById('siteHeader');
   const menuToggle = document.getElementById('menuToggle');
   const mobileMenu = document.getElementById('mobileMenu');

@@ -5,14 +5,25 @@
   Boxes called "stage-anchor" are empty on purpose: js/scene/stage.js puts the 3D pot there.
 */
 
-/* ---------- Dark mode for the kiln ---------- */
+/* ---------- Dark sections ---------- */
 
-/* When the kiln section is on screen, js/story/kiln.js adds .is-dark to the body. */
-body.is-dark {
+/*
+  The kiln is dark. It carries its own dark background, so while you scroll the dark
+  rises from the bottom of the screen like a curtain, with one clean edge. The page
+  itself never fades between light and dark, so there is no muddy grey moment.
+*/
+.kiln,
+body.is-dark .site-header,
+body.is-dark .cursor {
   --page-bg: var(--kiln-night);
   --page-text: var(--bone);
   --page-muted: rgba(244, 239, 230, 0.6);
   --page-line: var(--line-light);
+}
+
+/* The kiln's dark colour itself is the .dark-curtain layer (see layout.css and kiln.js) */
+.kiln {
+  color: var(--page-text);
 }
 
 /* In the dark, the one filled button turns light so it stays visible */

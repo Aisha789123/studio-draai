@@ -33,12 +33,13 @@ import { dampingFactor, hasFinePointer, isMobileScreen, lerp, prefersReducedMoti
 // How the wheel and the spinning behave in each section (see data-stage in index.html).
 // wheel: 1 shows the potter's wheel, 0 puts the pot on the floor. spin: turning speed in radians per second.
 // zoom: show the pot bigger than the anchor box would give it.
+// dark: 1 when the section has a dark background, so the light shadows on the floor fade away.
 // The process section changes its own spin while you scroll.
 const stageSections = {
   hero: { wheel: 1, spin: 2.2 },
   process: { wheel: 1, spin: 0.5 },
   glazes: { wheel: 0, spin: 0.35, zoom: 1.2 },
-  kiln: { wheel: 0, spin: 0.16, zoom: 1.2 },
+  kiln: { wheel: 0, spin: 0.16, zoom: 1.2, dark: 1 },
   make: { wheel: 0, spin: 0.3, zoom: 1.1 }
 };
 

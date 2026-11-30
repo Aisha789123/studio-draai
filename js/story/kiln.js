@@ -1,6 +1,6 @@
 /*
   kiln.js - the "(03) Two days in the fire" section.
-  The page goes dark, and while you scroll (the section is pinned) the kiln goes through
+  The section is dark (see css/sections.css), and while you scroll (it is pinned) the kiln goes through
   a real firing schedule. The scroll is split into four parts:
     1. Bisque firing: the bare clay pot heats up to 1000 °C and starts to glow.
     2. Glazing: the kiln cools, and the pot gets dipped in (still chalky) glaze.
@@ -91,23 +91,45 @@ function heatFromTemperature(temperature) {
   return smoothstep(520, glazeTemperature, temperature);
 }
 
+/*
+  Keep the dark curtain exactly behind the kiln section. Every frame we measure where the
+  section is on screen and cut the fixed dark layer to that band with clip-path.
+  The section's edge and the dark edge are always the same line, so there is never a grey mix.
+*/
+function followWithCurtain(section) {
+  const curtain = document.getElementById('darkCurtain');
+  if (!curtain) {
+    return;
+  }
+  // While pinned, GSAP wraps the section in a "pin-spacer"; its box is the full scroll length.
+  let lastClip = '';
+  function update() {
+    const rect = section.getBoundingClientRect();
+    const top = Math.max(0, Math.min(window.innerHeight, rect.top));
+    const bottom = Math.max(0, Math.min(window.innerHeight, window.innerHeight - rect.bottom));
+    const clip = 'inset(' + top.toFixed(1) + 'px 0px ' + bottom.toFixed(1) + 'px 0px)';
+    if (clip !== lastClip) {
+      curtain.style.clipPath = clip;
+      lastClip = clip;
+    }
+  }
+  if (window.gsap) {
+    window.gsap.ticker.add(update);
+  } else {
+    window.addEventListener('scroll', update, { passive: true });
+    window.addEventListener('resize', update);
+  }
+  update();
+}
+
 export function initKiln({ onLookChange, canPin, isMobile }) {
   const section = document.querySelector('.kiln');
+  followWithCurtain(section);
   const temperatureText = document.getElementById('kilnTemp');
   const hourText = document.getElementById('kilnHour');
   const timelineItems = Array.from(document.querySelectorAll('#kilnTimeline li'));
   let state = kilnStateAtProgress(1);
 
-  // The page goes dark while the kiln section is in the middle of the screen.
-  const darkObserver = new IntersectionObserver(
-    (entries) => {
-      entries.forEach((entry) => {
-        document.body.classList.toggle('is-dark', entry.isIntersecting);
-      });
-    },
-    { rootMargin: '-45% 0px -45% 0px' }
-  );
-  darkObserver.observe(section);
 
   // Update the numbers and the timeline on the page.
   function updateText() {
