@@ -11,6 +11,8 @@
 /* js/utils/split-text.js wraps every word in two spans: a mask that hides overflow, and the word that slides up. */
 .split-mask {
   display: inline-block;
+  /* Inline blocks would inherit a text-indent from their parent (the quote has one) and shift the word */
+  text-indent: 0;
   overflow: hidden;
   /* A little padding so letters like g and y and the italic slant are not cut off */
   padding: 0.06em 0.04em 0.12em;

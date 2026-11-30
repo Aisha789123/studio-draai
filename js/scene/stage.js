@@ -22,6 +22,10 @@ const potTilt = 0.24; // radians, about 14 degrees: enough to look into the pot
 const compositionWidth = 1.6;
 const compositionBottom = -0.22;
 
+// How far (in CSS pixels) an anchor box must be outside the window before the pot counts as
+// "off screen". It is generous, because the shadow and the kiln glow reach beyond the box.
+const offscreenMargin = 260;
+
 // Height of the wheel head. The pot stands on top of it.
 const wheelHeadHeight = 0.06;
 
@@ -311,6 +315,10 @@ export function createStage(canvas, options) {
     return best;
   }
 
+  function isBoxOffscreen(rect) {
+    return rect.bottom < -offscreenMargin || rect.top > window.innerHeight + offscreenMargin;
+  }
+
   // Work out where the pot should be (in 3D units) to sit in the middle of the anchor box.
   function placeOnAnchor(anchorRect) {
     const unitsPerPixel = worldUnitsPerPixel();
@@ -323,9 +331,8 @@ export function createStage(canvas, options) {
     const scaleByWidth = (anchorRect.width * unitsPerPixel) / compositionWidth;
     targetScale = Math.min(scaleByHeight, scaleByWidth);
 
-    // If the box is far off screen, jump straight there instead of gliding across the page.
-    const isFarAway = anchorRect.bottom < -window.innerHeight * 0.5 || anchorRect.top > window.innerHeight * 1.5;
-    return isFarAway;
+    // If the box is off screen, jump straight there instead of gliding across the page.
+    return isBoxOffscreen(anchorRect);
   }
 
   // Keep the key light and its shadow box following the pot wherever it goes.
@@ -386,7 +393,7 @@ export function createStage(canvas, options) {
     fitComposition();
     const active = findActiveAnchor();
     // Is the pot's box completely off screen (with some room for its shadow)?
-    const isOffscreen = !active || active.rect.bottom < -150 || active.rect.top > window.innerHeight + 150;
+    const isOffscreen = !active || isBoxOffscreen(active.rect);
     if (active) {
       const sectionName = active.element.getAttribute('data-stage');
       const settings = sections[sectionName] || {};

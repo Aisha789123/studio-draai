@@ -254,7 +254,7 @@ export function buildVaseProfile(shapeInput, detail = profileDetail.desktop) {
     profile.push({ radius: Math.max(radius, 0), height });
   }
 
-  // Part 5a: a rounded corner (a quarter circle) where the inside wall meets the floor.
+  // Part 5a: a rounded corner (a quarter circle) where the inside wall turns into the floor.
   const lastWallRadius = profile[profile.length - 1].radius;
   for (let index = 1; index <= detail.fillet; index += 1) {
     const angle = (index / detail.fillet) * (Math.PI / 2);

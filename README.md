@@ -41,16 +41,47 @@ and open <http://localhost:5173>.
 ## Folder structure
 
 ```
-index.html                  all sections and text of the page
-css/base.css                colours, fonts, spacing, reset
-css/layout.css              header, menu, buttons, footer, fixed layers
-css/sections.css            styling per section
-css/motion.css              animation start states and reduced-motion rules
-js/main.js                  starts everything in the right order
-js/scene/...                the 3D: stage, vase shape, vase mesh, glazes
-js/story/...                one file per section or interaction
-js/data/pieces.js           the six collection pieces
-js/data/workshops.js        workshop dates and prices
-js/utils/helpers.js         small shared helpers
-assets/favicon.svg          the vase icon
+index.html                     all sections and text of the page
+README.md                      this file
+.nojekyll                      tells GitHub Pages to serve the files as they are
+
+css/base.css                   colours, fonts, sizes, spacing, reset
+css/layout.css                 fixed layers (canvas, grain, cursor, loader), header, menu, buttons, footer
+css/sections.css               styling per section, from hero to visit, plus phone and tablet rules
+css/motion.css                 start states for animations and the reduced-motion rules
+
+js/main.js                     starts everything in the right order and decides what the pot looks like per section
+js/scene/stage.js              Three.js renderer, camera, lights, floor, wheel; moves the pot to each section
+js/scene/vase-shape.js         the maths: from a few numbers to the profile of a pot (and an SVG outline)
+js/scene/vase.js               the 3D pot: mesh, material, glaze dip, speckles, wet clay, kiln glow
+js/scene/glazes.js             the five glazes (code, name, colour, shine)
+js/scene/piece-viewer.js       a small second renderer for collection pictures, the side panel and Save image
+
+js/story/loader.js             loading screen with the 000 to 100 counter
+js/story/header.js             header that hides on scroll, and the mobile menu
+js/story/process.js            the pinned scroll story: six steps from lump to pot
+js/story/glazes-section.js     the glaze swatches, by scroll or by click
+js/story/kiln.js               the dark kiln section: temperature, timeline, glow
+js/story/collection.js         the collection grid and the side panel
+js/story/make-yours.js         sliders, glaze choice, name and number, Surprise me, Save image, drag to turn
+js/story/workshops-section.js  workshop list and booking form
+js/story/newsletter.js         the sign-up form in the footer
+js/story/reveals.js            headline, block, line and number animations on scroll
+js/story/cursor.js             small custom cursor and magnetic buttons
+
+js/data/pieces.js              the six collection pieces, including their shape numbers
+js/data/workshops.js           workshop dates, prices and free spots
+
+js/utils/helpers.js            small shared helpers (clamp, lerp, isMobileScreen, prefersReducedMotion...)
+js/utils/split-text.js         cuts headlines into words for the line-by-line reveal
+
+assets/favicon.svg             the vase icon
 ```
+
+## Good to know
+
+- The collection pictures are not photos: change the shape numbers or the glaze of a piece in `js/data/pieces.js` and its picture changes too.
+- With "reduce motion" switched on in the system settings, there is no smooth scrolling and no pinning, and the vase is shown finished and still.
+- Without WebGL, every 3D view is replaced by a drawn outline made from the same shape numbers.
+
+Studio Draai, Noor Vermeulen, the address and the email address are fictional.
