@@ -10,7 +10,8 @@
   tells js/main.js what the pot should look like (glaze, heat, firing) at every moment.
 */
 
-import { clamp, inverseLerp, lerp, padNumber, smoothstep } from '../utils/helpers.js';
+import { clamp, inverseLerp, lerp, padNumber, smoothstep, prefersReducedMotion } from '../utils/helpers.js';
+import { temperatureToGlowColour, flickerAt } from '../scene/kiln-fire.js';
 
 const roomTemperature = 20;
 const bisqueTemperature = 1000;
@@ -92,17 +93,22 @@ function heatFromTemperature(temperature) {
 }
 
 /*
-  Keep the dark curtain exactly behind the kiln section. Every frame we measure where the
-  section is on screen and cut the fixed dark layer to that band with clip-path.
-  The section's edge and the dark edge are always the same line, so there is never a grey mix.
+  Keep the dark curtain exactly behind the kiln section, and light it from behind the pot.
+  Every frame we measure where the section is on screen and cut the fixed dark layer to that
+  band with clip-path. The section's edge and the dark edge are always the same line, so there
+  is never a grey mix. getTemperature tells us how hot it is, for the warm glow behind the pot:
+  a radial gradient that grows with the heat and flickers a little, like flames moving.
 */
-function followWithCurtain(section) {
+function followWithCurtain(section, getTemperature) {
   const curtain = document.getElementById('darkCurtain');
+  const anchor = section.querySelector('.kiln__stage');
   if (!curtain) {
     return;
   }
-  // While pinned, GSAP wraps the section in a "pin-spacer"; its box is the full scroll length.
+  const stillFlames = prefersReducedMotion();
+  const startTime = performance.now();
   let lastClip = '';
+
   function update() {
     const rect = section.getBoundingClientRect();
     const top = Math.max(0, Math.min(window.innerHeight, rect.top));
@@ -112,7 +118,22 @@ function followWithCurtain(section) {
       curtain.style.clipPath = clip;
       lastClip = clip;
     }
+    if (top >= window.innerHeight || bottom >= window.innerHeight) {
+      return;
+    }
+
+    // The glow: centred a bit below the middle of the pot's box, sized and coloured by the heat.
+    const glow = temperatureToGlowColour(getTemperature());
+    const flicker = stillFlames ? 1 : flickerAt((performance.now() - startTime) / 1000);
+    const box = anchor.getBoundingClientRect();
+    const size = Math.max(box.width, box.height) * (0.45 + 0.55 * glow.strength) * (0.95 + 0.05 * flicker);
+    curtain.style.setProperty('--glow-x', (box.left + box.width / 2).toFixed(0) + 'px');
+    curtain.style.setProperty('--glow-y', (box.top + box.height * 0.6).toFixed(0) + 'px');
+    curtain.style.setProperty('--glow-size', size.toFixed(0) + 'px');
+    curtain.style.setProperty('--glow-alpha', (glow.strength * 0.55 * flicker).toFixed(3));
+    curtain.style.setProperty('--glow-colour', glow.colour.getStyle());
   }
+
   if (window.gsap) {
     window.gsap.ticker.add(update);
   } else {
@@ -122,13 +143,24 @@ function followWithCurtain(section) {
   update();
 }
 
+/*
+  The colour of the big temperature number: cream while cold, then warming up to the colour
+  of the fire (orange around 1000 °C, yellow at the top). The mixing itself is done in CSS
+  (color-mix); here we give it the fire colour and how much of it to use.
+*/
+function setTemperatureTextColour(element, degrees) {
+  const glow = temperatureToGlowColour(Math.max(degrees, 700));
+  element.style.setProperty('--temp-glow', glow.colour.getStyle());
+  element.style.setProperty('--temp-amount', smoothstep(560, 950, degrees).toFixed(3));
+}
+
 export function initKiln({ onLookChange, canPin, isMobile }) {
   const section = document.querySelector('.kiln');
-  followWithCurtain(section);
   const temperatureText = document.getElementById('kilnTemp');
   const hourText = document.getElementById('kilnHour');
   const timelineItems = Array.from(document.querySelectorAll('#kilnTimeline li'));
   let state = kilnStateAtProgress(1);
+  followWithCurtain(section, () => state.temperature);
 
 
   // Update the numbers and the timeline on the page.
@@ -136,6 +168,7 @@ export function initKiln({ onLookChange, canPin, isMobile }) {
     const rounded = Math.round(state.temperature / 5) * 5;
     temperatureText.textContent = String(Math.max(rounded, roomTemperature));
     section.style.setProperty('--heat', heatFromTemperature(state.temperature).toFixed(3));
+    setTemperatureTextColour(section, state.temperature);
 
     const labels = {
       bisque: 'Bisque firing · hour ' + padNumber(state.hour, 2),
@@ -188,7 +221,10 @@ export function initKiln({ onLookChange, canPin, isMobile }) {
     getLook: () => ({
       glazed: state.glazed,
       heat: heatFromTemperature(state.temperature),
-      firing: state.firing
+      firing: state.firing,
+      temperature: state.temperature,
+      // The reveal: a soft light sweep over the finished glaze near the end of the cooling.
+      sweep: state.part === 'cooling' ? smoothstep(0.55, 0.92, state.partProgress) : 0
     })
   };
 }

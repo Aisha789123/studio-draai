@@ -20,17 +20,13 @@ import {
   shapeKeys
 } from './vase-shape.js';
 import { finishSettings, findGlaze, rawClay } from './glazes.js';
+import { temperatureToGlowColour } from './kiln-fire.js';
 import { clamp, dampingFactor } from '../utils/helpers.js';
 
 // Colour of the bare clay at the foot after firing: a bit warmer and darker than raw clay.
 const firedClayColour = new THREE.Color('#B48F6E');
 const rawClayColour = new THREE.Color(rawClay.colour);
 
-// How hot things look, from dark red to bright orange-yellow.
-const heatColours = {
-  dull: new THREE.Color('#8a1c05'),
-  bright: new THREE.Color('#ff6a1a')
-};
 
 /*
   Make the empty 3D mesh. It has a fixed number of points:
@@ -130,6 +126,9 @@ function addStudioDetailsToMaterial(material, uniforms) {
         uniform float uSpeckle;
         uniform float uFiring;
         uniform float uWetness;
+        uniform float uSweep;
+        uniform float uGlow;
+        uniform float uPotHeight;
 
         // A cheap random number from a position: the same position always gives the same number.
         float potHash(vec3 point) {
@@ -158,6 +157,10 @@ function addStudioDetailsToMaterial(material, uniforms) {
         // 5. Wet clay on the wheel is darker (and a touch warmer) than dry clay.
         potColour *= mix(vec3(1.0), vec3(0.47, 0.41, 0.37), uWetness);
 
+        // 6. A glowing pot is seen by its own light: the reflected room light fades away.
+        // It fades fast: by cherry red (about 800 °C) you only see the glow itself.
+        potColour *= 1.0 - 0.92 * min(1.0, uGlow * 2.2);
+
         diffuseColor.rgb = potColour;`
       )
       .replace(
@@ -171,6 +174,16 @@ function addStudioDetailsToMaterial(material, uniforms) {
         roughnessFactor = mix(roughnessFactor, 0.34, uWetness);`
       )
       .replace(
+        '#include <emissivemap_fragment>',
+        `#include <emissivemap_fragment>
+        // 7. The reveal after the kiln: a soft band of light slides up over the glaze, like
+        // the first look at a pot when the kiln door opens. The band is tilted by the surface
+        // direction (normal.x), so it follows the curve of the pot; uSweep moves it upwards.
+        float sweepLine = vPotPosition.y / max(uPotHeight, 0.01) * 0.8 + normal.x * 0.35;
+        float sweepBand = exp(-pow((sweepLine - uSweep) * 7.0, 2.0)) * smoothstep(0.0, 0.6, normal.z);
+        totalEmissiveRadiance += vec3(1.0, 0.96, 0.88) * sweepBand * 0.5 * (1.0 - footMask);`
+      )
+      .replace(
         '#include <lights_physical_fragment>',
         `#include <lights_physical_fragment>
         #ifdef USE_CLEARCOAT
@@ -178,6 +191,8 @@ function addStudioDetailsToMaterial(material, uniforms) {
           // A thin film of water on wet clay: a weak, soft clearcoat.
           material.clearcoat = max(material.clearcoat, 0.45 * uWetness);
           material.clearcoatRoughness = mix(material.clearcoatRoughness, 0.3, uWetness);
+          // Molten glaze glows; it does not reflect the room.
+          material.clearcoat *= 1.0 - min(1.0, uGlow * 2.2);
         #endif`
       );
   };
@@ -207,7 +222,10 @@ export function createVase({ isMobile = false, detailLevel } = {}) {
     uFootColour: { value: rawClayColour.clone() },
     uSpeckle: { value: 0.45 },
     uFiring: { value: 1 },
-    uWetness: { value: 0 }
+    uWetness: { value: 0 },
+    uSweep: { value: -1 },
+    uGlow: { value: 0 },
+    uPotHeight: { value: 1 }
   };
 
   const material = new THREE.MeshPhysicalMaterial({
@@ -238,6 +256,7 @@ export function createVase({ isMobile = false, detailLevel } = {}) {
     writeProfileToGeometry(geometry, profile, currentShape, radialSegments);
     // The glaze stops just above the foot ring.
     uniforms.uFootHeight.value = currentShape.height * 0.035 + 0.004;
+    uniforms.uPotHeight.value = currentShape.height;
     shapeNeedsUpdate = false;
   }
 
@@ -326,12 +345,22 @@ export function createVase({ isMobile = false, detailLevel } = {}) {
     });
   }
 
-  // Heat from 0 (room temperature) to 1 (1240 °C): the pot glows from dark red to orange.
-  function setHeat(amount) {
-    const heat = clamp(amount, 0, 1);
-    const colour = heatColours.dull.clone().lerp(heatColours.bright, heat);
-    material.emissive.copy(colour);
-    material.emissiveIntensity = heat * heat * 1.5;
+  /*
+    The pot glows like real hot clay: nothing below about 550 °C, then dark red, cherry red,
+    orange and finally almost white-yellow at 1240 °C (see js/scene/kiln-fire.js).
+    The light grows faster than the colour changes, so the top of the firing really blazes.
+  */
+  function setTemperature(degrees) {
+    const glow = temperatureToGlowColour(degrees);
+    material.emissive.copy(glow.colour);
+    // Visible from the first dull red, and blazing at the top.
+    material.emissiveIntensity = glow.strength * 1.0 + glow.strength * glow.strength * 1.2;
+    uniforms.uGlow.value = glow.strength;
+  }
+
+  // The light sweep of the reveal: 0 is before (below the pot), 1 is after (above it).
+  function setSweep(amount) {
+    uniforms.uSweep.value = -0.6 + clamp(amount, 0, 1) * 2.2;
   }
 
   // 0 shows unfired, chalky glaze; 1 shows the finished, melted glaze.
@@ -354,7 +383,8 @@ export function createVase({ isMobile = false, detailLevel } = {}) {
     update,
     setShape,
     setGlaze,
-    setHeat,
+    setTemperature,
+    setSweep,
     setFiring,
     setWetness,
     dispose,

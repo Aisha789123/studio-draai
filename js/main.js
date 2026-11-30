@@ -134,8 +134,8 @@ function setUpStage({ isMobile, reducedMotion }) {
   Wetness, heat and firing are eased every frame, so nothing jumps.
 */
 function createLookDirector(stage, vase, looks) {
-  const current = { wetness: 0.85, heat: 0, firing: 1 };
-  let target = { wetness: 0.85, heat: 0, firing: 1 };
+  const current = { wetness: 0.85, heat: 0, firing: 1, temperature: 20, sweep: 0 };
+  let target = { wetness: 0.85, heat: 0, firing: 1, temperature: 20, sweep: 0 };
   let activeName = null;
 
   function apply(name, { instant = false } = {}) {
@@ -149,7 +149,9 @@ function createLookDirector(stage, vase, looks) {
     target = {
       wetness: look.wetness || 0,
       heat: look.heat || 0,
-      firing: look.firing === undefined ? 1 : look.firing
+      firing: look.firing === undefined ? 1 : look.firing,
+      temperature: look.temperature || 20,
+      sweep: look.sweep || 0
     };
     if (instant) {
       Object.assign(current, target);
@@ -167,8 +169,11 @@ function createLookDirector(stage, vase, looks) {
     // Heat follows quickly: the kiln section drives it directly with the scroll.
     current.heat = lerp(current.heat, target.heat, dampingFactor(10, deltaSeconds));
     current.firing = lerp(current.firing, target.firing, dampingFactor(8, deltaSeconds));
+    current.temperature = lerp(current.temperature, target.temperature, dampingFactor(10, deltaSeconds));
+    current.sweep = lerp(current.sweep, target.sweep, dampingFactor(10, deltaSeconds));
     vase.setWetness(current.wetness);
-    vase.setHeat(current.heat);
+    vase.setTemperature(current.temperature);
+    vase.setSweep(current.sweep);
     vase.setFiring(current.firing);
     stage.setHeat(current.heat);
     vase.update(deltaSeconds);
@@ -281,9 +286,12 @@ async function start() {
         const kilnLook = kiln.getLook();
         return {
           shape: finishedVaseShape,
-          glaze: kilnLook.glazed ? glazesSection.getActiveGlaze() : rawClay,
+          // The glaze you clicked in the glazes section, or Celadon when you only scrolled past.
+          glaze: kilnLook.glazed ? glazesSection.getChosenGlaze() : rawClay,
           heat: kilnLook.heat,
-          firing: kilnLook.firing
+          firing: kilnLook.firing,
+          temperature: kilnLook.temperature,
+          sweep: kilnLook.sweep
         };
       },
       make: () => makeYours.getLook()

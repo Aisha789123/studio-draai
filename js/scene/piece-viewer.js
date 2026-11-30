@@ -121,7 +121,7 @@ export function createPieceViewer() {
       vase.setShape(shape, { instant: true });
       vase.setGlaze(piece.glaze, { instant: true });
       vase.setWetness(0);
-      vase.setHeat(0);
+      vase.setTemperature(20);
       vase.setFiring(1);
       // Two cups stand side by side, one a little behind and turned.
       const offset = count > 1 ? (index === 0 ? -1 : 1) * (widest + gap / 2) : 0;

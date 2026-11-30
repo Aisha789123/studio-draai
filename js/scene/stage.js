@@ -10,6 +10,7 @@
 import * as THREE from 'three';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { clamp, lerp, dampingFactor } from '../utils/helpers.js';
+import { createEmbers, createHeatShimmer, flickerAt } from './kiln-fire.js';
 
 // Camera settings. The camera looks straight ahead; the pot group is tilted towards it instead,
 // which keeps the maths for "put the pot inside this box on the page" simple.
@@ -422,6 +423,19 @@ export function createStage(canvas, options) {
   const clayDrops = createClayDrops(16);
   tiltGroup.add(clayDrops.mesh);
 
+  // Kiln effects: rising embers, and (not on phones, to keep them light) heat shimmer.
+  // Both are skipped entirely for visitors who prefer less motion.
+  const embers = reducedMotion ? null : createEmbers(isMobile ? 18 : 34);
+  if (embers) {
+    tiltGroup.add(embers.points);
+  }
+  const shimmer = reducedMotion || isMobile ? null : createHeatShimmer();
+  if (shimmer) {
+    tiltGroup.add(shimmer.mesh);
+  }
+  const keyLightColour = new THREE.Color('#ffe2c2');
+  const fireLightColour = new THREE.Color('#ff8a3d');
+
   // ---------- Lights ----------
   // Like a studio with one big window: a warm key light from the side, and a low soft fill.
   const hemisphereLight = new THREE.HemisphereLight('#fff1e0', '#4a3b30', 0.38);
@@ -598,6 +612,12 @@ export function createStage(canvas, options) {
     potContactShadow.material.opacity = potContactShadow.userData.baseOpacity * (1 - lift) * (1 - lift);
   }
 
+  // The shimmer only shows in the hottest part of the firing (above about 1100 °C).
+  function smoothstepHeat(heat) {
+    const amount = clamp((heat - 0.75) / 0.25, 0, 1);
+    return amount * amount * (3 - 2 * amount);
+  }
+
   function resize() {
     const width = window.innerWidth;
     const height = window.innerHeight;
@@ -661,11 +681,22 @@ export function createStage(canvas, options) {
       spinGroup.rotation.y += (spinVelocity + dragVelocity) * deltaSeconds;
     }
 
-    // Heat: glow behind the pot and an orange light on it.
-    glow.material.opacity = clamp(heatAmount, 0, 1) * 0.95;
+    // Heat: glow behind the pot, a warm flickering light on it, embers and shimmer.
+    // The flicker stays still for visitors who prefer less motion.
+    const heat = clamp(heatAmount, 0, 1);
+    const flicker = reducedMotion ? 1 : flickerAt(elapsed);
+    glow.material.opacity = heat * 0.95 * Math.min(flicker, 1);
     glow.visible = heatAmount > 0.002;
-    kilnLight.intensity = heatAmount * 9 * anchorGroup.scale.x;
-    keyLight.intensity = lerp(1.3, 0.7, clamp(heatAmount * 1.4, 0, 1));
+    glow.scale.setScalar(3.4 * (0.92 + 0.08 * flicker));
+    kilnLight.intensity = heat * 9 * anchorGroup.scale.x * flicker;
+    keyLight.intensity = lerp(1.3, 0.7, clamp(heat * 1.4, 0, 1));
+    keyLight.color.copy(keyLightColour).lerp(fireLightColour, heat * 0.8);
+    if (embers) {
+      embers.update(deltaSeconds, { heat, scale: anchorGroup.scale.x, potHeight: subjectHeight, elapsed });
+    }
+    if (shimmer) {
+      shimmer.update(elapsed, smoothstepHeat(heat), subjectHeight);
+    }
 
     updateLights();
 

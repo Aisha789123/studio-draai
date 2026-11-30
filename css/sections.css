@@ -486,9 +486,10 @@ body.is-dark .site-header .button--solid:focus-visible {
 
 .kiln__temp-value {
   display: inline-block;
-  /* --heat (0 to 1) is set by js/story/kiln.js: the number turns orange as the kiln gets hot */
-  color: color-mix(in srgb, var(--kiln-orange) calc(var(--heat, 0) * 100%), var(--page-text));
-  text-shadow: 0 0 calc(var(--heat, 0) * 40px) rgba(217, 98, 43, calc(var(--heat, 0) * 0.55));
+  /* --temp-glow, --temp-amount and --heat are set by js/story/kiln.js: cream, then orange, then yellow, with a glow */
+  --temp-colour: color-mix(in srgb, var(--temp-glow, #D9622B) calc(var(--temp-amount, 0) * 100%), var(--page-text));
+  color: var(--temp-colour);
+  text-shadow: 0 0 calc(var(--heat, 0) * 50px) color-mix(in srgb, var(--temp-glow, #D9622B) calc(var(--heat, 0) * 70%), transparent);
 }
 
 .kiln__temp-unit {
@@ -536,9 +537,10 @@ body.is-dark .site-header .button--solid:focus-visible {
   position: absolute;
   left: 0;
   bottom: -1px;
-  height: 1px;
+  height: 2px;
   width: 100%;
   background: var(--kiln-orange);
+  box-shadow: 0 0 10px rgba(217, 98, 43, 0.6);
   transform: scaleX(var(--phase-progress, 0));
   transform-origin: left;
 }

@@ -27,7 +27,15 @@
   inset: 0;
   z-index: 0;
   pointer-events: none;
-  background: var(--kiln-night);
+  /* The warm glow behind the pot; js/story/kiln.js sets the --glow-* values every frame */
+  background:
+    radial-gradient(
+      circle var(--glow-size, 300px) at var(--glow-x, 50%) var(--glow-y, 50%),
+      color-mix(in srgb, var(--glow-colour, #ff6d1a) calc(var(--glow-alpha, 0) * 100%), transparent) 0%,
+      color-mix(in srgb, #b3300c calc(var(--glow-alpha, 0) * 45%), transparent) 45%,
+      transparent 100%
+    ),
+    var(--kiln-night);
   clip-path: inset(100% 0 0 0);
 }
 

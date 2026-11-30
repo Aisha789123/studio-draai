@@ -8,7 +8,7 @@
   new glaze rises up the pot like a dip in the bucket.
 */
 
-import { glazes, finishLabel } from '../scene/glazes.js';
+import { glazes, finishLabel, findGlaze } from '../scene/glazes.js';
 
 export function initGlazesSection({ onGlazeChange, scrollToPosition, canPin, isMobile }) {
   const section = document.querySelector('.glazes');
@@ -16,6 +16,8 @@ export function initGlazesSection({ onGlazeChange, scrollToPosition, canPin, isM
   const currentLabel = document.getElementById('glazeCurrent');
   let activeIndex = -1;
   let scrollTrigger = null;
+  // The glaze the visitor clicked on themselves (null while they only scrolled).
+  let pickedIndex = null;
 
   glazes.forEach((glaze, index) => {
     const item = document.createElement('li');
@@ -70,6 +72,7 @@ export function initGlazesSection({ onGlazeChange, scrollToPosition, canPin, isM
       return;
     }
     const index = Number(button.getAttribute('data-glaze-index'));
+    pickedIndex = index;
     selectGlaze(index);
 
     // Scroll to the middle of this glaze's part of the pinned section.
@@ -84,6 +87,8 @@ export function initGlazesSection({ onGlazeChange, scrollToPosition, canPin, isM
   return {
     selectGlaze,
     getActiveGlaze: () => glazes[activeIndex],
+    // For the kiln: the clicked glaze, or Celadon (glossy, and the studio favourite) by default.
+    getChosenGlaze: () => (pickedIndex === null ? findGlaze('GL-04') : glazes[pickedIndex]),
     getActiveIndex: () => activeIndex
   };
 }
