@@ -14,7 +14,7 @@ Studio Draai is a fictional studio made for this project.
 - **Kiln** — the page goes dark, the temperature climbs to 1240 °C and the pot glows, then cools down to its finished glaze.
 - **Collection rendered from code** — there are no photos. The six pieces are drawn by the same 3D code when the page loads.
 - **Make yours** — sliders, glaze choice, "Surprise me", drag to turn the pot, and save it as a PNG.
-- Workshops with a booking form, a visit section with a hand-drawn map, a newsletter form (front-end only).
+- Workshops with a booking form, a visit section with a hand-drawn map, a contact form and a newsletter form (front-end only).
 - Works without WebGL (a drawn outline replaces the 3D) and respects "reduce motion".
 
 ## Tech
@@ -66,6 +66,7 @@ js/story/collection.js         the collection grid and the side panel
 js/story/make-yours.js         sliders, glaze choice, name and number, Surprise me, Save image, drag to turn
 js/story/workshops-section.js  workshop list and booking form
 js/story/newsletter.js         the sign-up form in the footer
+js/story/contact.js            the contact form in the Visit section
 js/story/reveals.js            headline, block, line and number animations on scroll
 js/story/cursor.js             small custom cursor and magnetic buttons
 
@@ -84,4 +85,6 @@ assets/favicon.svg             the vase icon
 - With "reduce motion" switched on in the system settings, there is no smooth scrolling and no pinning, and the vase is shown finished and still.
 - Without WebGL, every 3D view is replaced by a drawn outline made from the same shape numbers.
 
-Studio Draai, Noor Vermeulen, the address and the email address are fictional.
+Studio Draai and Noor Vermeulen are fictional.
+
+Website by Aisha.

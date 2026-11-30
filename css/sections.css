@@ -45,7 +45,7 @@ body.is-dark .site-header .button--solid:focus-visible {
   color: var(--page-muted);
 }
 
-.hero__coords {
+.hero__place {
   top: calc(var(--header-height) + var(--space-5));
   left: var(--gutter);
 }
@@ -1422,26 +1422,26 @@ body.is-dark .site-header .button--solid:focus-visible {
   stroke-width: 1;
 }
 
-.map__dot {
-  fill: var(--kiln-orange);
+/* The studio is shown as a soft area in Noord, not as an exact point. */
+.map__area {
+  transform-origin: 318px 118px;
+  animation: map-breathe 5s ease-in-out infinite alternate;
 }
 
-.map__dot-ring {
+.map__area-ring {
   fill: none;
   stroke: var(--kiln-orange);
   stroke-width: 1;
-  transform-origin: 320px 150px;
-  animation: map-pulse 2.8s var(--ease-out) infinite;
+  stroke-dasharray: 3 6;
+  opacity: 0.7;
 }
 
-@keyframes map-pulse {
+@keyframes map-breathe {
   from {
-    transform: scale(0.4);
-    opacity: 1;
+    transform: scale(0.92);
   }
   to {
-    transform: scale(1.6);
-    opacity: 0;
+    transform: scale(1.06);
   }
 }
 
@@ -1474,6 +1474,77 @@ body.is-dark .site-header .button--solid:focus-visible {
   letter-spacing: 0;
   text-transform: none;
   fill: var(--slip-grey);
+}
+
+.visit__small {
+  display: block;
+  margin-top: var(--space-2);
+  font-size: var(--size-body);
+  color: var(--page-muted);
+}
+
+/* ---------- Contact form ---------- */
+
+.contact {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  column-gap: var(--column-gap);
+  row-gap: var(--space-5);
+  padding-top: var(--space-5);
+  border-top: 1px solid var(--page-line);
+}
+
+.contact__intro {
+  grid-column: 1 / span 4;
+  display: grid;
+  align-content: start;
+  gap: var(--space-4);
+}
+
+.contact__lede {
+  max-width: 30ch;
+  font-size: var(--size-large);
+  line-height: 1.35;
+}
+
+.contact__form,
+.contact__success {
+  grid-column: 6 / span 7;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  column-gap: var(--space-4);
+  row-gap: var(--space-3);
+  align-content: start;
+}
+
+.contact__success[hidden],
+.contact__form[hidden] {
+  display: none;
+}
+
+.contact__message-field,
+.contact__success > * {
+  grid-column: 1 / -1;
+}
+
+.contact__submit,
+.contact__success .button {
+  justify-self: start;
+}
+
+.contact__success:focus {
+  outline: none;
+}
+
+.contact__success-text {
+  max-width: 46ch;
+}
+
+.field__textarea {
+  min-height: 8rem;
+  resize: vertical;
+  line-height: 1.5;
 }
 
 /* ---------- Tablet ---------- */
@@ -1833,8 +1904,15 @@ body.is-dark .site-header .button--solid:focus-visible {
 
   /* Visit */
   .visit__text,
-  .visit__map {
+  .visit__map,
+  .contact__intro,
+  .contact__form,
+  .contact__success {
     grid-column: 1 / -1;
+  }
+
+  .contact__form {
+    grid-template-columns: 1fr;
   }
 
   .visit__details > div {

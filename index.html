@@ -109,7 +109,7 @@
       </ol>
     </nav>
     <div class="mobile-menu__foot mono">
-      <p>Kleiwerf 7, Amsterdam-Noord</p>
+      <p>Amsterdam-Noord</p>
       <p>Thu–Sat 11:00–17:00</p>
     </div>
   </div>
@@ -119,7 +119,7 @@
     <!-- HERO -->
     <section class="hero" id="top" aria-labelledby="heroTitle">
       <div class="hero__meta mono">
-        <p class="hero__coords">52.3986° N, 4.9147° E</p>
+        <p class="hero__place">Amsterdam-Noord</p>
         <p class="hero__est">Est. 2019</p>
         <p class="hero__clay">Stoneware / 1240 °C</p>
       </div>
@@ -280,7 +280,7 @@
       <ul class="work-grid" id="workGrid">
         <!-- Filled in by js/story/collection.js from js/data/pieces.js -->
       </ul>
-      <noscript><p class="work__noscript">The collection needs JavaScript to show. Email hallo@studiodraai.nl for the current list.</p></noscript>
+      <noscript><p class="work__noscript">The collection needs JavaScript to show. Use the contact form further down for the current list.</p></noscript>
     </section>
 
     <!-- (05) MAKE YOURS -->
@@ -361,7 +361,7 @@
           <p>
             Noor Vermeulen trained as a graphic designer and spent eight years moving logos two pixels to the left.
             In 2015 she took an evening course in Haarlem, bought a second-hand Shimpo wheel the year after,
-            and in 2019 rented the shed at Kleiwerf 7, between a sailmaker and a boat that has been for sale since 2012.
+            and in 2019 rented a shed in an old shipyard in Noord, between a sailmaker and a boat that has been for sale since 2012.
           </p>
           <p>
             She throws most mornings and glazes on Mondays. Everything is made in small batches, and
@@ -402,8 +402,8 @@
           <h2 class="section-title" id="visitTitle" data-split>Across <em>the IJ</em></h2>
           <dl class="visit__details">
             <div>
-              <dt class="mono">Address</dt>
-              <dd>Kleiwerf 7<br>1033 Amsterdam-Noord</dd>
+              <dt class="mono">Where</dt>
+              <dd>Amsterdam-Noord<br><span class="visit__small">The exact address comes with your booking.</span></dd>
             </div>
             <div>
               <dt class="mono">Open</dt>
@@ -411,11 +411,7 @@
             </div>
             <div>
               <dt class="mono">Getting here</dt>
-              <dd>10 minutes with the free ferry from Centraal (the one to NDSM), then a 4 minute walk along the water.</dd>
-            </div>
-            <div>
-              <dt class="mono">Email</dt>
-              <dd><a class="link" href="mailto:hallo@studiodraai.nl">hallo@studiodraai.nl</a></dd>
+              <dd>A short ride on the free ferry from Centraal, then a few minutes on foot along the water.</dd>
             </div>
           </dl>
         </div>
@@ -423,7 +419,7 @@
         <figure class="visit__map">
           <svg viewBox="0 0 600 420" role="img" aria-labelledby="mapTitle mapDesc">
             <title id="mapTitle">Line map of the IJ</title>
-            <desc id="mapDesc">A simple drawing of the river IJ, with Centraal station on the south bank, the ferry line crossing the water, and a dot marking the studio on the north bank.</desc>
+            <desc id="mapDesc">A simple drawing of the river IJ, with Centraal station on the south bank, the ferry line crossing the water, and a soft circle marking the part of Noord where the studio is.</desc>
             <!-- North bank -->
             <path class="map__bank" d="M0 150 C 80 140, 140 160, 220 148 S 360 120, 440 134 S 560 150, 600 140"/>
             <!-- South bank -->
@@ -439,9 +435,17 @@
             <rect class="map__block" x="342" y="292" width="78" height="22"/>
             <text class="map__label" x="342" y="336">Centraal</text>
             <!-- Studio -->
-            <circle class="map__dot-ring" cx="320" cy="150" r="14"/>
-            <circle class="map__dot" cx="320" cy="150" r="5"/>
-            <text class="map__label map__label--strong" x="250" y="80">Studio Draai</text>
+            <defs>
+              <radialGradient id="mapAreaGlow">
+                <stop offset="0" stop-color="#C2410C" stop-opacity="0.32"/>
+                <stop offset="0.65" stop-color="#C2410C" stop-opacity="0.12"/>
+                <stop offset="1" stop-color="#C2410C" stop-opacity="0"/>
+              </radialGradient>
+            </defs>
+            <circle class="map__area" cx="318" cy="118" r="62" fill="url(#mapAreaGlow)"/>
+            <circle class="map__area-ring" cx="318" cy="118" r="44"/>
+            <text class="map__label map__label--strong" x="378" y="66">Studio Draai</text>
+            <text class="map__label" x="380" y="88">Somewhere around here</text>
             <text class="map__label" x="40" y="128">Noord</text>
             <text class="map__label map__label--water" x="120" y="246">IJ</text>
             <text class="map__label" x="436" y="384">10 min, free ferry</text>
@@ -449,6 +453,38 @@
           </svg>
           <figcaption class="mono">Not to scale. Very much not to scale.</figcaption>
         </figure>
+
+        <!-- Contact form. Checked and "sent" by js/story/contact.js; nothing leaves the browser. -->
+        <div class="contact" id="contact">
+          <div class="contact__intro">
+            <p class="section-num mono">Write to Noor</p>
+            <p class="contact__lede">Questions about a piece, a commission or a workshop for your team? Leave a note. She answers between firings, usually within two days.</p>
+          </div>
+          <form class="contact__form" id="contactForm" novalidate>
+            <div class="field">
+              <label class="field__label mono" for="contactName">Name</label>
+              <input class="field__input" id="contactName" name="name" type="text" autocomplete="name" required>
+              <p class="field__error" id="contactNameError"></p>
+            </div>
+            <div class="field">
+              <label class="field__label mono" for="contactEmail">Email</label>
+              <input class="field__input" id="contactEmail" name="email" type="email" autocomplete="email" required>
+              <p class="field__error" id="contactEmailError"></p>
+            </div>
+            <div class="field contact__message-field">
+              <label class="field__label mono" for="contactMessage">Message</label>
+              <textarea class="field__input field__textarea" id="contactMessage" name="message" rows="5" required></textarea>
+              <p class="field__error" id="contactMessageError"></p>
+            </div>
+            <button class="button button--solid contact__submit" type="submit">Send message</button>
+          </form>
+          <div class="contact__success" id="contactSuccess" hidden tabindex="-1">
+            <p class="mono booking__kicker">Sent</p>
+            <p class="booking__success-title" id="contactSuccessTitle">Thanks, your note is in.</p>
+            <p class="contact__success-text" id="contactSuccessText"></p>
+            <button class="button button--line" type="button" id="contactAgain">Write another</button>
+          </div>
+        </div>
       </div>
     </section>
   </main>
@@ -468,15 +504,15 @@
         <li><a class="link" href="#work">Work</a></li>
         <li><a class="link" href="#workshops">Workshops</a></li>
         <li><a class="link" href="#visit">Visit</a></li>
-        <li><a class="link" href="mailto:hallo@studiodraai.nl">hallo@studiodraai.nl</a></li>
+        <li><a class="link" href="#contact">Contact</a></li>
       </ul>
     </div>
 
     <p class="site-footer__wordmark display" aria-hidden="true">Studio Draai</p>
 
     <div class="site-footer__bottom mono">
-      <p>© 2026 Studio Draai</p>
-      <p>Kleiwerf 7, Amsterdam-Noord</p>
+      <p class="site-footer__credits"><span>© 2026 Studio Draai</span><span>Website by Aisha</span></p>
+      <p>Amsterdam-Noord</p>
       <p><a class="link" href="#top">Back to top</a></p>
     </div>
   </footer>
@@ -494,7 +530,7 @@
         <p class="piece-panel__note" id="piecePanelNote"></p>
         <dl class="piece-panel__specs mono" id="piecePanelSpecs"></dl>
         <p class="piece-panel__price" id="piecePanelPrice"></p>
-        <a class="button button--solid" id="piecePanelAction" href="mailto:hallo@studiodraai.nl">Reserve this piece</a>
+        <a class="button button--solid" id="piecePanelAction" href="#contact">Reserve this piece</a>
       </div>
     </div>
   </dialog>

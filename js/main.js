@@ -15,6 +15,7 @@ import { initHeader } from './story/header.js';
 import { initCollection, renderCollectionImages } from './story/collection.js';
 import { initWorkshops } from './story/workshops-section.js';
 import { initNewsletter } from './story/newsletter.js';
+import { initContact } from './story/contact.js';
 import { initGlazesSection } from './story/glazes-section.js';
 import { initProcess, processSteps, finishedVaseShape } from './story/process.js';
 import { initKiln } from './story/kiln.js';
@@ -216,7 +217,15 @@ async function start() {
 
   // 2. Content that does not need any library
   initHeader({ scrollTo: scrollToElement });
-  initCollection({ viewer: scene ? scene.viewer : null, reducedMotion });
+  const contact = initContact();
+  initCollection({
+    viewer: scene ? scene.viewer : null,
+    reducedMotion,
+    onAskAbout: (message) => {
+      contact.prefill(message);
+      scrollToElement(contact.element);
+    }
+  });
   initWorkshops();
   initNewsletter();
 

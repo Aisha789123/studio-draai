@@ -57,8 +57,12 @@ function buildPieceItem(piece) {
 
 let reducedMotionPreferred = false;
 
-export function initCollection({ viewer, reducedMotion = false } = {}) {
+// Called with a ready-made message when someone wants to reserve or ask about a piece.
+let askAboutPiece = null;
+
+export function initCollection({ viewer, reducedMotion = false, onAskAbout = null } = {}) {
   pieceViewer = viewer || null;
+  askAboutPiece = onAskAbout;
   reducedMotionPreferred = reducedMotion;
   const grid = document.getElementById('workGrid');
   pieces.forEach((piece) => {
@@ -133,12 +137,13 @@ function setUpPanel() {
     });
 
     const action = document.getElementById('piecePanelAction');
+    // The button leads to the contact form, with a message already written for you.
     if (piece.sold) {
       action.textContent = 'Ask about a similar one';
-      action.href = 'mailto:hallo@studiodraai.nl?subject=' + encodeURIComponent('Something like piece ' + piece.number);
+      action.dataset.message = 'Hi Noor, ' + piece.title + ' (no. ' + piece.number + ') is sold. Will you make something like it again?';
     } else {
       action.textContent = 'Reserve this piece';
-      action.href = 'mailto:hallo@studiodraai.nl?subject=' + encodeURIComponent('Reserve piece ' + piece.number);
+      action.dataset.message = 'Hi Noor, I would like to reserve ' + piece.title + ' (no. ' + piece.number + ').';
     }
 
     // Start with the still picture; the live 3D view (if any) is placed on top of it.
@@ -193,6 +198,18 @@ function setUpPanel() {
   });
 
   closeButton.addEventListener('click', closePanel);
+
+  // Reserve / ask: close the panel, then let main.js fill in the contact form and scroll to it.
+  document.getElementById('piecePanelAction').addEventListener('click', (event) => {
+    if (!askAboutPiece) {
+      return;
+    }
+    event.preventDefault();
+    const message = event.currentTarget.dataset.message;
+    lastButton = null;
+    closePanel();
+    window.setTimeout(() => askAboutPiece(message), 450);
+  });
 
   panel.addEventListener('click', (event) => {
     if (event.target === panel) {
