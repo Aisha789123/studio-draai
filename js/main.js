@@ -34,13 +34,14 @@ import { dampingFactor, hasFinePointer, isMobileScreen, lerp, prefersReducedMoti
 // wheel: 1 shows the potter's wheel, 0 puts the pot on the floor. spin: turning speed in radians per second.
 // zoom: show the pot bigger than the anchor box would give it.
 // dark: 1 when the section has a dark background, so the light shadows on the floor fade away.
+// fitPot: fit the view around the pot itself (any height or width); base: show a turntable base.
 // The process section changes its own spin while you scroll.
 const stageSections = {
   hero: { wheel: 1, spin: 2.2 },
   process: { wheel: 1, spin: 0.5 },
   glazes: { wheel: 0, spin: 0.35, zoom: 1.2 },
   kiln: { wheel: 0, spin: 0.16, zoom: 1.2, dark: 1 },
-  make: { wheel: 0, spin: 0.3, zoom: 1.1 }
+  make: { wheel: 0, spin: 0.3, fitPot: 1, base: 1 }
 };
 
 // ---------- Smooth scrolling ----------
@@ -178,7 +179,7 @@ function createLookDirector(stage, vase, looks) {
     stage.setHeat(current.heat);
     vase.update(deltaSeconds);
     const shape = vase.getShape();
-    stage.setSubjectHeight(shape.height, Math.max(shape.footWidth, shape.bellyWidth * 0.8));
+    stage.setSubjectHeight(shape.height, Math.max(shape.footWidth, shape.bellyWidth * 0.8), vase.getWidestRadius());
   });
 
   return {

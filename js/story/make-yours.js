@@ -124,6 +124,18 @@ export function initMakeYours({ onShapeChange, viewer, nudgeRotation, hasWebGL }
     input.setAttribute('aria-valuetext', settings.format(realValue));
   }
 
+  // Show the value you are changing next to the pot ("HEIGHT 32 CM"), and fade it out after a moment.
+  const readout = document.getElementById('makerReadout');
+  let readoutTimer = null;
+  function showReadout(key) {
+    const settings = sliderSettings[key];
+    const label = document.querySelector('label[for="' + settings.inputId + '"]').textContent;
+    readout.textContent = label + ' ' + settings.format(lerp(settings.min, settings.max, sliderValues[key] / 100));
+    readout.classList.add('is-visible');
+    window.clearTimeout(readoutTimer);
+    readoutTimer = window.setTimeout(() => readout.classList.remove('is-visible'), 1400);
+  }
+
   Object.entries(sliderSettings).forEach(([key, settings]) => {
     const input = document.getElementById(settings.inputId);
     sliderValues[key] = Number(input.value);
@@ -131,6 +143,7 @@ export function initMakeYours({ onShapeChange, viewer, nudgeRotation, hasWebGL }
     input.addEventListener('input', () => {
       sliderValues[key] = Number(input.value);
       updateSliderLook(key);
+      showReadout(key);
       changed();
     });
   });

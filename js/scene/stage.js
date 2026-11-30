@@ -20,8 +20,12 @@ const potTilt = 0.24; // radians, about 14 degrees: enough to look into the pot
 
 // The size of the "composition" (pot plus wheel) in 3D units, used to fit it inside an anchor box.
 // Its height depends on the pot: a tall pot needs more room than a lump (see fitComposition).
-const compositionWidth = 1.6;
+// For sections with settings.fitPot (Make yours), the box is fitted to the pot itself instead.
+const wheelCompositionWidth = 1.6;
 const compositionBottom = -0.22;
+
+// The small turntable base the pot stands on in "Make yours": its height in 3D units.
+const baseHeight = 0.05;
 
 // How far (in CSS pixels) an anchor box must be outside the window before the pot counts as
 // "off screen". It is generous, because the shadow and the kiln glow reach beyond the box.
@@ -411,6 +415,26 @@ export function createStage(canvas, options) {
   floor.receiveShadow = true;
   tiltGroup.add(floor);
 
+  // The turntable base for "Make yours" (see updateTurntableBase). Its profile has radius 1,
+  // and is scaled to the pot's width every frame. Listed from the bottom up, like the wheel.
+  const turntableBase = new THREE.Mesh(
+    new THREE.LatheGeometry([
+      new THREE.Vector2(0, 0),
+      new THREE.Vector2(0.96, 0),
+      new THREE.Vector2(1, 0.012),
+      new THREE.Vector2(1, baseHeight - 0.012),
+      new THREE.Vector2(0.985, baseHeight - 0.002),
+      new THREE.Vector2(0.95, baseHeight),
+      new THREE.Vector2(0, baseHeight)
+    ], 96),
+    new THREE.MeshStandardMaterial({ color: '#c9b497', roughness: 0.62, metalness: 0, transparent: true })
+  );
+  turntableBase.position.y = floor.position.y;
+  turntableBase.castShadow = true;
+  turntableBase.receiveShadow = true;
+  turntableBase.visible = false;
+  tiltGroup.add(turntableBase);
+
   // Soft contact shadows: one under the pot, one under the splash pan on the floor.
   const potContactShadow = createContactShadow(0.55);
   tiltGroup.add(potContactShadow);
@@ -490,6 +514,9 @@ export function createStage(canvas, options) {
   let compositionHeight = 1.3;
   let subjectHeight = 0.95;
   let subjectFootWidth = 0.3;
+  let subjectRadius = 0.3;
+  let compositionWidth = wheelCompositionWidth;
+  let baseAmount = 0;
 
   /*
     Work out how much room the composition needs. The bottom is the splash pan; the top is the
@@ -497,10 +524,24 @@ export function createStage(canvas, options) {
     The group is then moved down by half that height, so the middle of the composition sits in
     the middle of the anchor box.
   */
-  function fitComposition() {
-    const top = Math.max(subjectHeight, 1.0) + 0.06;
-    compositionHeight = top - compositionBottom;
-    tiltGroup.position.y = -(top + compositionBottom) / 2;
+  function fitComposition(settings, factor) {
+    let top = Math.max(subjectHeight, 1.0) + 0.06;
+    let bottom = compositionBottom;
+    compositionWidth = wheelCompositionWidth;
+
+    // "Make yours": fit the box around the pot and its base, whatever its height and width.
+    // The pot is seen slightly from above, so its width also takes a little room up and down.
+    if (settings.fitPot) {
+      const radius = Math.max(subjectRadius, 0.12);
+      const baseRadius = radius * 1.3 + 0.05;
+      top = floor.position.y + baseHeight + subjectHeight + 0.06 + radius * 0.3;
+      bottom = floor.position.y - 0.04 - baseRadius * 0.28;
+      compositionWidth = baseRadius * 2 * 1.2;
+    }
+
+    compositionHeight = top - bottom;
+    // Slide (not jump) to the new middle, so changing sections or shapes stays smooth.
+    tiltGroup.position.y = lerp(tiltGroup.position.y, -(top + bottom) / 2, factor);
   }
 
   // How many 3D units one CSS pixel is, at the depth of the pot.
@@ -604,6 +645,23 @@ export function createStage(canvas, options) {
     potContactShadow.position.y = potHolder.position.y + 0.002;
   }
 
+  /*
+    The turntable base in "Make yours": a low wooden disc a bit wider than the pot, so the pot
+    looks like an object on a table. It grows and fades in, and lifts the pot onto its top.
+  */
+  function updateTurntableBase(target, factor) {
+    baseAmount = lerp(baseAmount, target, factor);
+    if (Math.abs(baseAmount - target) < 0.001) {
+      baseAmount = target;
+    }
+    turntableBase.visible = baseAmount > 0.01;
+    const radius = (Math.max(subjectRadius, 0.12) * 1.3 + 0.05) * (0.85 + 0.15 * baseAmount);
+    turntableBase.scale.set(radius, 1, radius);
+    turntableBase.material.opacity = baseAmount;
+    potHolder.position.y += baseHeight * baseAmount;
+    potContactShadow.position.y = potHolder.position.y + 0.002;
+  }
+
   // Make the shadow under the pot as wide as its foot, and fainter while the clay is in the air.
   function updatePotContactShadow() {
     const lift = 1 - intro.drop;
@@ -631,8 +689,9 @@ export function createStage(canvas, options) {
     const deltaSeconds = Math.min(clock.getDelta(), 1 / 20);
     const elapsed = clock.elapsedTime;
 
-    fitComposition();
     const active = findActiveAnchor();
+    const activeSettings = active ? sections[active.element.getAttribute('data-stage')] || {} : {};
+    fitComposition(activeSettings, hasPlacedOnce && !reducedMotion ? dampingFactor(7, deltaSeconds) : 1);
     // Is the pot's box completely off screen (with some room for its shadow)?
     const isOffscreen = !active || isBoxOffscreen(active.rect);
     if (active) {
@@ -656,6 +715,7 @@ export function createStage(canvas, options) {
       hasPlacedOnce = true;
 
       updateWheelVisibility(settings.wheel === undefined ? 1 : settings.wheel, shouldJump ? 1 : dampingFactor(3, deltaSeconds));
+      updateTurntableBase(settings.base || 0, shouldJump ? 1 : dampingFactor(4, deltaSeconds));
 
       // The intro: the clay falls onto the wheel from above, and is pressed a little flat
       // when it lands (wider and lower), before it settles back to its own shape.
@@ -801,12 +861,15 @@ export function createStage(canvas, options) {
       timeline.to(intro, { squash: 0, duration: 1.1, ease: 'power3.out' }, 1.05);
     },
 
-    // Tell the stage how tall the pot is and how wide its foot is (in 3D units),
-    // so it can make room for it and size the contact shadow.
-    setSubjectHeight(height, footWidth) {
+    // Tell the stage how tall the pot is, how wide its foot is and how wide it is at its widest
+    // (in 3D units), so it can make room for it and size the contact shadow and the base.
+    setSubjectHeight(height, footWidth, widestRadius) {
       subjectHeight = height;
       if (footWidth !== undefined) {
         subjectFootWidth = footWidth;
+      }
+      if (widestRadius !== undefined) {
+        subjectRadius = widestRadius;
       }
     },
 

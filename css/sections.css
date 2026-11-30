@@ -1120,6 +1120,26 @@ body.is-dark .site-header .button--solid:focus-visible {
   cursor: grabbing;
 }
 
+/* The big value readout while a slider moves, in the top corner of the pot's area */
+.make__readout {
+  position: absolute;
+  top: 0;
+  right: 0;
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--page-line);
+  background: color-mix(in srgb, var(--page-bg) 85%, transparent);
+  font-size: 0.95rem;
+  opacity: 0;
+  transform: translateY(-6px);
+  transition: opacity 0.35s var(--ease-out), transform 0.35s var(--ease-out);
+  pointer-events: none;
+}
+
+.make__readout.is-visible {
+  opacity: 1;
+  transform: none;
+}
+
 /* ---------- Noor (the maker) ---------- */
 
 .noor {

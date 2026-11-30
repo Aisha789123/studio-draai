@@ -251,9 +251,13 @@ export function createVase({ isMobile = false, detailLevel } = {}) {
   let currentGlaze = rawClay;
   let dipTween = null;
 
+  // The widest radius of the pot right now, so the stage can fit the camera around it.
+  let widestRadius = 0.3;
+
   function rebuild() {
     const profile = buildVaseProfile(currentShape, detail);
     writeProfileToGeometry(geometry, profile, currentShape, radialSegments);
+    widestRadius = profile.reduce((widest, point) => Math.max(widest, point.radius), 0);
     // The glaze stops just above the foot ring.
     uniforms.uFootHeight.value = currentShape.height * 0.035 + 0.004;
     uniforms.uPotHeight.value = currentShape.height;
@@ -389,6 +393,7 @@ export function createVase({ isMobile = false, detailLevel } = {}) {
     setWetness,
     dispose,
     getShape: () => ({ ...currentShape }),
+    getWidestRadius: () => widestRadius,
     getTargetShape: () => ({ ...targetShape }),
     getGlaze: () => currentGlaze
   };
