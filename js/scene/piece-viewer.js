@@ -47,7 +47,9 @@ export function createPieceViewer() {
   canvas.className = 'piece-viewer-canvas';
   canvas.setAttribute('aria-hidden', 'true');
 
-  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, preserveDrawingBuffer: true });
+  // No built-in antialiasing: we draw bigger than needed and scale down instead ("supersampling"),
+  // which gives smooth edges and works the same on every graphics card.
+  const renderer = new THREE.WebGLRenderer({ canvas, antialias: false, alpha: true, preserveDrawingBuffer: true });
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.toneMappingExposure = 0.95;
@@ -164,12 +166,22 @@ export function createPieceViewer() {
   */
   function renderImage(piece, { width = 720, height = 900, background = true, type = 'image/jpeg' } = {}) {
     const size = setPiece(piece);
+    const supersample = 1.5;
     renderer.setPixelRatio(1);
-    renderer.setSize(width, height, false);
+    renderer.setSize(Math.round(width * supersample), Math.round(height * supersample), false);
     scene.background = background ? backgroundColour : null;
     frameCamera(size, width / height);
     renderer.render(scene, camera);
-    return canvas.toDataURL(type, 0.9);
+
+    // Scale the big render down onto a normal 2D canvas; this smooths the edges.
+    const output = document.createElement('canvas');
+    output.width = width;
+    output.height = height;
+    const context = output.getContext('2d');
+    context.imageSmoothingEnabled = true;
+    context.imageSmoothingQuality = 'high';
+    context.drawImage(canvas, 0, 0, width, height);
+    return output.toDataURL(type, 0.9);
   }
 
   // The live loop in the side panel: turn slowly, and follow the mouse or finger when dragged.
@@ -188,7 +200,8 @@ export function createPieceViewer() {
       return;
     }
     const rect = liveContainer.getBoundingClientRect();
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    // At least twice the screen pixels, so the browser's scaling smooths the edges.
+    renderer.setPixelRatio(Math.min(Math.max(window.devicePixelRatio * 1.5, 2), 3));
     renderer.setSize(rect.width, rect.height, false);
     camera.aspect = rect.width / rect.height;
     camera.updateProjectionMatrix();

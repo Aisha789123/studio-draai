@@ -19,6 +19,7 @@ import { initGlazesSection } from './story/glazes-section.js';
 import { initProcess, processSteps, finishedVaseShape } from './story/process.js';
 import { initKiln } from './story/kiln.js';
 import { initReveals } from './story/reveals.js';
+import { initMakeYours } from './story/make-yours.js';
 import { createStage, isWebGLAvailable } from './scene/stage.js';
 import { createVase } from './scene/vase.js';
 import { createPieceViewer } from './scene/piece-viewer.js';
@@ -33,9 +34,9 @@ import { dampingFactor, isMobileScreen, lerp, prefersReducedMotion } from './uti
 const stageSections = {
   hero: { wheel: 1, spin: 1.3 },
   process: { wheel: 1, spin: 0.5 },
-  glazes: { wheel: 0, spin: 0.35, zoom: 1.3 },
-  kiln: { wheel: 0, spin: 0.16, zoom: 1.3 },
-  make: { wheel: 0, spin: 0.3, zoom: 1.25 }
+  glazes: { wheel: 0, spin: 0.35, zoom: 1.2 },
+  kiln: { wheel: 0, spin: 0.16, zoom: 1.2 },
+  make: { wheel: 0, spin: 0.3, zoom: 1.1 }
 };
 
 // ---------- Smooth scrolling ----------
@@ -152,6 +153,7 @@ function createLookDirector(stage, vase, looks) {
     vase.setFiring(current.firing);
     stage.setHeat(current.heat);
     vase.update(deltaSeconds);
+    stage.setSubjectHeight(vase.getShape().height);
   });
 
   return {
@@ -212,6 +214,13 @@ function start() {
     onLookChange: () => director && director.refresh('kiln')
   });
 
+  const makeYours = initMakeYours({
+    hasWebGL: Boolean(scene),
+    viewer: scene ? scene.viewer : null,
+    nudgeRotation: scene ? scene.stage.nudgeRotation : null,
+    onShapeChange: () => director && director.refresh('make')
+  });
+
   if (scene) {
     const heroStep = processSteps[0];
     director = createLookDirector(scene.stage, scene.vase, {
@@ -230,12 +239,14 @@ function start() {
           firing: kilnLook.firing
         };
       },
-      make: () => ({ shape: finishedVaseShape, glaze: glazesSection.getActiveGlaze() })
+      make: () => makeYours.getLook()
     });
     director.applyNow('hero');
     scene.stage.start();
   } else {
     showFallbackDrawings();
+    // The make-yours tool draws its own flat pot; redraw it over the general fallback.
+    makeYours.refresh();
   }
 
   if (useMotion) {

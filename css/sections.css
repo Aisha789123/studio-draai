@@ -1026,7 +1026,7 @@ body.is-dark .site-header .button--solid:focus-visible {
 .make__stage {
   position: absolute;
   top: 0;
-  bottom: 6rem;
+  bottom: 8.5rem;
   left: calc((100% + var(--column-gap)) / 12 * 5);
   right: 0;
   pointer-events: auto;

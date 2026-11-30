@@ -18,8 +18,9 @@ const cameraFieldOfView = 30;
 const potTilt = 0.24; // radians, about 14 degrees: enough to look into the pot
 
 // The size of the "composition" (pot plus wheel) in 3D units, used to fit it inside an anchor box.
-const compositionHeight = 1.5;
+// Its height depends on the pot: a tall pot needs more room than a lump (see fitComposition).
 const compositionWidth = 1.6;
+const compositionBottom = -0.22;
 
 // Height of the wheel head. The pot stands on top of it.
 const wheelHeadHeight = 0.06;
@@ -191,7 +192,6 @@ export function createStage(canvas, options) {
   const tiltGroup = new THREE.Group();
   const spinGroup = new THREE.Group();
   tiltGroup.rotation.x = potTilt;
-  tiltGroup.position.y = -0.4;
   anchorGroup.add(tiltGroup);
   tiltGroup.add(spinGroup);
   scene.add(anchorGroup);
@@ -261,6 +261,20 @@ export function createStage(canvas, options) {
   let hasPlacedOnce = false;
   const targetPosition = new THREE.Vector3();
   let targetScale = 1;
+  let compositionHeight = 1.3;
+  let subjectHeight = 0.95;
+
+  /*
+    Work out how much room the composition needs. The bottom is the splash pan; the top is the
+    pot, but never lower than 1.0, so a small lump does not get blown up to fill the whole box.
+    The group is then moved down by half that height, so the middle of the composition sits in
+    the middle of the anchor box.
+  */
+  function fitComposition() {
+    const top = Math.max(subjectHeight, 1.0) + 0.06;
+    compositionHeight = top - compositionBottom;
+    tiltGroup.position.y = -(top + compositionBottom) / 2;
+  }
 
   // How many 3D units one CSS pixel is, at the depth of the pot.
   function worldUnitsPerPixel() {
@@ -367,6 +381,7 @@ export function createStage(canvas, options) {
     const deltaSeconds = Math.min(clock.getDelta(), 1 / 20);
     const elapsed = clock.elapsedTime;
 
+    fitComposition();
     const active = findActiveAnchor();
     if (active) {
       const sectionName = active.element.getAttribute('data-stage');
@@ -474,6 +489,11 @@ export function createStage(canvas, options) {
 
     getActiveSection() {
       return activeSection;
+    },
+
+    // Tell the stage how tall the pot is right now (in 3D units), so it can make room for it.
+    setSubjectHeight(height) {
+      subjectHeight = height;
     },
 
     // 0 is cold, 1 is 1240 °C.
