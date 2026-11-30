@@ -15,7 +15,7 @@ export const processSteps = [
   {
     name: 'Wedging',
     spin: 0.5,
-    wetness: 0.25,
+    wetness: 0.55,
     shape: {
       height: 0.4,
       footWidth: 0.3,

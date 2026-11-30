@@ -61,11 +61,15 @@ body.is-dark .site-header .button--solid:focus-visible {
   writing-mode: vertical-rl;
 }
 
+/*
+  On wider screens the headline takes three lines on the left half ("Round / things / from Noord."),
+  so the wheel has the right half to itself and never runs into a word.
+*/
 .hero__title {
   position: relative;
   z-index: 1;
-  font-size: var(--size-mega);
-  max-width: 12ch;
+  font-size: clamp(3.5rem, min(9vw, 17vh), 10.5rem);
+  max-width: 52vw;
 }
 
 .hero__bottom {
@@ -89,6 +93,7 @@ body.is-dark .site-header .button--solid:focus-visible {
   display: inline-flex;
   align-items: center;
   gap: var(--space-3);
+  white-space: nowrap;
   color: var(--page-muted);
 }
 
@@ -120,12 +125,37 @@ body.is-dark .site-header .button--solid:focus-visible {
   }
 }
 
+/* The 3D wheel sits in the right half, between the header and the line above the intro text */
 .hero__stage {
   position: absolute;
-  top: calc(var(--header-height) - 3vh);
-  right: 6vw;
-  width: 40vw;
-  height: 52vh;
+  top: calc(var(--header-height) + 2vh);
+  right: 6.5vw;
+  width: 41vw;
+  height: 58vh;
+}
+
+/* Tablets held upright: the same stacking as on phones, wheel on top and headline below */
+@media (min-width: 761px) and (max-width: 1080px) and (orientation: portrait) {
+  .hero__break {
+    display: none;
+  }
+
+  .hero__title {
+    max-width: none;
+    font-size: 12.4vw;
+  }
+
+  .hero__stage {
+    top: calc(var(--header-height) + 6vh);
+    left: 10vw;
+    right: auto;
+    width: 80vw;
+    height: 38vh;
+  }
+
+  .hero__clay {
+    display: none;
+  }
 }
 
 /* ---------- (01) Process ---------- */
@@ -1625,6 +1655,10 @@ body.is-dark .site-header .button--solid:focus-visible {
   .hero__title {
     max-width: none;
     font-size: 13.6vw;
+  }
+
+  .hero__break {
+    display: none;
   }
 
   .hero__intro {

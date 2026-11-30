@@ -35,7 +35,7 @@ import { dampingFactor, hasFinePointer, isMobileScreen, lerp, prefersReducedMoti
 // zoom: show the pot bigger than the anchor box would give it.
 // The process section changes its own spin while you scroll.
 const stageSections = {
-  hero: { wheel: 1, spin: 1.3 },
+  hero: { wheel: 1, spin: 2.2 },
   process: { wheel: 1, spin: 0.5 },
   glazes: { wheel: 0, spin: 0.35, zoom: 1.2 },
   kiln: { wheel: 0, spin: 0.16, zoom: 1.2 },
@@ -133,8 +133,8 @@ function setUpStage({ isMobile, reducedMotion }) {
   Wetness, heat and firing are eased every frame, so nothing jumps.
 */
 function createLookDirector(stage, vase, looks) {
-  const current = { wetness: 0.6, heat: 0, firing: 1 };
-  let target = { wetness: 0.6, heat: 0, firing: 1 };
+  const current = { wetness: 0.85, heat: 0, firing: 1 };
+  let target = { wetness: 0.85, heat: 0, firing: 1 };
   let activeName = null;
 
   function apply(name, { instant = false } = {}) {
@@ -171,7 +171,8 @@ function createLookDirector(stage, vase, looks) {
     vase.setFiring(current.firing);
     stage.setHeat(current.heat);
     vase.update(deltaSeconds);
-    stage.setSubjectHeight(vase.getShape().height);
+    const shape = vase.getShape();
+    stage.setSubjectHeight(shape.height, Math.max(shape.footWidth, shape.bellyWidth * 0.8));
   });
 
   return {
@@ -271,7 +272,7 @@ async function start() {
     director = createLookDirector(scene.stage, scene.vase, {
       hero: () => ({
         shape: reducedMotion ? finishedVaseShape : heroStep.shape,
-        wetness: reducedMotion ? 0 : 0.6
+        wetness: reducedMotion ? 0 : 0.85
       }),
       process: () => ({ ...process.getLook(), morphSpeed: 9 }),
       glazes: () => ({ shape: finishedVaseShape, glaze: glazesSection.getActiveGlaze() }),

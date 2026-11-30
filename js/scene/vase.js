@@ -155,8 +155,8 @@ function addStudioDetailsToMaterial(material, uniforms) {
         float speck = step(0.988, potHash(floor(vPotPosition * 150.0)));
         potColour *= 1.0 - speck * uSpeckle;
 
-        // 5. Wet clay on the wheel is darker than dry clay.
-        potColour *= 1.0 - 0.32 * uWetness;
+        // 5. Wet clay on the wheel is darker (and a touch warmer) than dry clay.
+        potColour *= mix(vec3(1.0), vec3(0.47, 0.41, 0.37), uWetness);
 
         diffuseColor.rgb = potColour;`
       )
@@ -167,14 +167,17 @@ function addStudioDetailsToMaterial(material, uniforms) {
         roughnessFactor = mix(uPreviousRoughness, roughnessFactor, dipMix);
         roughnessFactor = mix(0.95, roughnessFactor, uFiring);
         roughnessFactor = mix(roughnessFactor, 0.85, footMask);
-        // Wet clay has a soft sheen.
-        roughnessFactor = mix(roughnessFactor, 0.5, uWetness);`
+        // Wet clay has a soft sheen: the water on the surface makes it smoother.
+        roughnessFactor = mix(roughnessFactor, 0.34, uWetness);`
       )
       .replace(
         '#include <lights_physical_fragment>',
         `#include <lights_physical_fragment>
         #ifdef USE_CLEARCOAT
           material.clearcoat = mix(uPreviousClearcoat, material.clearcoat, dipMix) * uFiring * (1.0 - footMask);
+          // A thin film of water on wet clay: a weak, soft clearcoat.
+          material.clearcoat = max(material.clearcoat, 0.45 * uWetness);
+          material.clearcoatRoughness = mix(material.clearcoatRoughness, 0.3, uWetness);
         #endif`
       );
   };

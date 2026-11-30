@@ -173,7 +173,7 @@ function throwingLineOffset(height, shape, strength) {
   const unevenness = 0.55 + 0.45 * Math.sin(height * 7.3 + 0.8);
   const relativeHeight = height / shape.height;
   const fade = smoothstep(0.06, 0.2, relativeHeight) * (1 - smoothstep(0.9, 0.99, relativeHeight));
-  const amplitude = 0.001 * strength * shape.throwingLines;
+  const amplitude = 0.0015 * strength * shape.throwingLines;
   return wave * unevenness * amplitude * fade;
 }
 
