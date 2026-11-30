@@ -20,12 +20,14 @@ import { initProcess, processSteps, finishedVaseShape } from './story/process.js
 import { initKiln } from './story/kiln.js';
 import { initReveals } from './story/reveals.js';
 import { initMakeYours } from './story/make-yours.js';
+import { createLoader } from './story/loader.js';
+import { initCursor } from './story/cursor.js';
 import { createStage, isWebGLAvailable } from './scene/stage.js';
 import { createVase } from './scene/vase.js';
 import { createPieceViewer } from './scene/piece-viewer.js';
 import { buildSilhouettePath } from './scene/vase-shape.js';
 import { rawClay } from './scene/glazes.js';
-import { dampingFactor, isMobileScreen, lerp, prefersReducedMotion } from './utils/helpers.js';
+import { dampingFactor, hasFinePointer, isMobileScreen, lerp, prefersReducedMotion, wait } from './utils/helpers.js';
 
 // How the wheel and the spinning behave in each section (see data-stage in index.html).
 // wheel: 1 shows the potter's wheel, 0 puts the pot on the floor. spin: turning speed in radians per second.
@@ -51,10 +53,25 @@ function setUpSmoothScrolling() {
   }
   lenis = new window.Lenis({ duration: 1.15, smoothWheel: true });
   lenis.on('scroll', window.ScrollTrigger.update);
+  pauseScrollingForDialogs();
   window.gsap.ticker.add((time) => {
     lenis.raf(time * 1000);
   });
   window.gsap.ticker.lagSmoothing(0);
+}
+
+// While a dialog (piece panel or booking form) is open, the page behind it should not scroll.
+function pauseScrollingForDialogs() {
+  document.querySelectorAll('dialog').forEach((dialog) => {
+    const observer = new MutationObserver(() => {
+      if (dialog.open) {
+        lenis.stop();
+      } else {
+        lenis.start();
+      }
+    });
+    observer.observe(dialog, { attributes: true, attributeFilter: ['open'] });
+  });
 }
 
 // Scroll to an element, smoothly when possible.
@@ -172,11 +189,21 @@ function createLookDirector(stage, vase, looks) {
 
 // ---------- Start ----------
 
-function start() {
+// Wait for the web fonts, but never longer than the given time.
+function fontsReady(maxWait) {
+  if (!document.fonts || !document.fonts.ready) {
+    return Promise.resolve();
+  }
+  return Promise.race([document.fonts.ready, wait(maxWait)]);
+}
+
+async function start() {
   const isMobile = isMobileScreen();
   const reducedMotion = prefersReducedMotion();
   const hasMotionLibraries = Boolean(window.gsap && window.ScrollTrigger);
   const useMotion = hasMotionLibraries && !reducedMotion;
+  const loader = createLoader();
+  const startTime = performance.now();
 
   if (useMotion) {
     document.documentElement.classList.add('has-motion');
@@ -242,6 +269,8 @@ function start() {
       make: () => makeYours.getLook()
     });
     director.applyNow('hero');
+    // Draw one frame now, so the scene is ready (shaders compiled) before the loader goes.
+    scene.stage.renderOnce();
     scene.stage.start();
   } else {
     showFallbackDrawings();
@@ -249,16 +278,37 @@ function start() {
     makeYours.refresh();
   }
 
+  // 4. Wait for the fonts (they change the line breaks of the headlines), at most about 4 seconds in total.
+  await fontsReady(Math.max(3800 - (performance.now() - startTime), 300));
+
+  let hero = null;
   if (useMotion) {
-    initReveals({ heroDelay: 0.3 });
+    hero = initReveals();
     window.ScrollTrigger.refresh();
   }
+  if (useMotion && hasFinePointer()) {
+    initCursor();
+  }
 
-  document.getElementById('loader').classList.add('is-done');
+  // Keep the loader up for at least a short moment, so it does not flash.
+  const elapsed = performance.now() - startTime;
+  if (elapsed < 900 && !reducedMotion) {
+    await wait(900 - elapsed);
+  }
+  await loader.finish();
 
-  // Draw the collection pictures with the 3D code, once the page is up.
+  if (hero) {
+    hero.playHero();
+  }
   if (scene) {
+    scene.stage.playIntro();
+    // Draw the collection pictures with the 3D code, now that the page is up.
     renderCollectionImages(scene.viewer.renderImage);
+  }
+
+  // Fonts or pictures can change the page height a little; let the scroll animations measure again.
+  if (useMotion) {
+    window.setTimeout(() => window.ScrollTrigger.refresh(), 1200);
   }
 }
 

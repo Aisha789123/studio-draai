@@ -42,16 +42,17 @@ function countUp(element) {
 }
 
 /*
-  Set up all reveals. heroDelay is when the hero headline should start (after the loader).
-  Call refreshRevealTargets() later if new [data-reveal] elements were added to the page.
+  Set up all reveals. Returns playHero(), which js/main.js calls when the loader has gone:
+  then the hero headline slides in, followed by the small details around it.
 */
-export function initReveals({ heroDelay = 0 } = {}) {
+export function initReveals() {
   const { gsap, ScrollTrigger } = window;
 
-  // Split headlines. The hero one waits for the loader; the others wait for scrolling.
+  // Split headlines. The hero one waits for the loader (see playHero below); the others wait for scrolling.
+  const heroHeadline = document.querySelector('.hero [data-split]');
+  splitIntoLines(heroHeadline);
   document.querySelectorAll('[data-split]').forEach((element) => {
-    if (element.closest('.hero')) {
-      revealHeadline(element, heroDelay);
+    if (element === heroHeadline) {
       return;
     }
     // Split right away, so the words are hidden before they scroll into view.
@@ -81,14 +82,32 @@ export function initReveals({ heroDelay = 0 } = {}) {
     }
   });
 
-  // Hero details fade in after the headline.
-  gsap.from('.hero__meta p, .hero__bottom', {
-    opacity: 0,
-    duration: 1.2,
-    ease: 'power2.out',
-    delay: heroDelay + 0.5,
-    stagger: 0.08
+  // The collection pictures open up from the bottom, like a blind going up.
+  ScrollTrigger.batch('.piece__figure', {
+    start: 'top 88%',
+    once: true,
+    onEnter: (batch) => {
+      gsap.fromTo(
+        batch,
+        { clipPath: 'inset(100% 0% 0% 0%)' },
+        { clipPath: 'inset(0% 0% 0% 0%)', duration: 1.3, ease: 'power4.inOut', stagger: 0.15, clearProps: 'clipPath' }
+      );
+    }
   });
+
+  // Thin divider lines draw themselves from left to right.
+  document.querySelectorAll('.workshop-list, .noor__grid, .visit__grid, .hero__bottom').forEach((element) => {
+    element.classList.add('has-line-reveal');
+    ScrollTrigger.create({
+      trigger: element,
+      start: 'top 92%',
+      once: true,
+      onEnter: () => element.classList.add('is-line-revealed')
+    });
+  });
+
+  // Hide the hero details until playHero() runs.
+  gsap.set('.hero__meta p, .hero__intro, .scroll-hint', { opacity: 0, y: 14 });
 
   // Numbers count up once, when they come into view.
   document.querySelectorAll('[data-count]').forEach((element) => {
@@ -99,4 +118,18 @@ export function initReveals({ heroDelay = 0 } = {}) {
       onEnter: () => countUp(element)
     });
   });
+
+  return {
+    playHero() {
+      revealHeadline(heroHeadline, 0);
+      gsap.to('.hero__meta p, .hero__intro, .scroll-hint', {
+        opacity: 1,
+        y: 0,
+        duration: 1.1,
+        ease: 'power3.out',
+        delay: 0.45,
+        stagger: 0.07
+      });
+    }
+  };
 }

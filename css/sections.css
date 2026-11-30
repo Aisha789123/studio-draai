@@ -122,10 +122,10 @@ body.is-dark .site-header .button--solid:focus-visible {
 
 .hero__stage {
   position: absolute;
-  top: calc(var(--header-height) + 2vh);
-  right: 7vw;
+  top: calc(var(--header-height) - 3vh);
+  right: 6vw;
   width: 40vw;
-  height: 50vh;
+  height: 52vh;
 }
 
 /* ---------- (01) Process ---------- */

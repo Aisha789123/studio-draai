@@ -261,6 +261,7 @@ export function createStage(canvas, options) {
   let hasPlacedOnce = false;
   const targetPosition = new THREE.Vector3();
   let targetScale = 1;
+  const intro = { amount: 1 };
   let compositionHeight = 1.3;
   let subjectHeight = 0.95;
 
@@ -405,6 +406,10 @@ export function createStage(canvas, options) {
 
       updateWheelVisibility(settings.wheel === undefined ? 1 : settings.wheel, shouldJump ? 1 : dampingFactor(3, deltaSeconds));
 
+      // The intro: the clay is dropped onto the wheel from above when the page opens.
+      potHolder.position.y += (1 - intro.amount) * 1.6;
+      potHolder.rotation.z = (1 - intro.amount) * 0.25;
+
       // Spinning: ease towards the speed this section wants, plus any push from dragging.
       const wantedSpin = reducedMotion ? 0 : settings.spin || 0;
       spinVelocity = lerp(spinVelocity, wantedSpin, dampingFactor(2, deltaSeconds));
@@ -489,6 +494,14 @@ export function createStage(canvas, options) {
 
     getActiveSection() {
       return activeSection;
+    },
+
+    // Drop the clay onto the wheel. Only used once, when the loader has gone.
+    playIntro() {
+      if (!window.gsap || reducedMotion) {
+        return;
+      }
+      window.gsap.fromTo(intro, { amount: 0 }, { amount: 1, duration: 1.5, ease: 'power3.out' });
     },
 
     // Tell the stage how tall the pot is right now (in 3D units), so it can make room for it.
