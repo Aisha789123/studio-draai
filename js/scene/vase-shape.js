@@ -62,7 +62,7 @@ function buildOuterControlPoints(shape) {
   // The neck sits roughly three quarters of the way between belly and lip.
   // When the neck is almost closed (a lump or a dome), it moves up to the top,
   // so the clay curves over smoothly instead of ending in a little spout.
-  const closedness = 1 - smoothstep(0.03, 0.12, shape.neckWidth);
+  const closedness = 1 - smoothstep(0.004, 0.035, shape.neckWidth);
   const neckHeight = lerp(bellyHeight + (height - bellyHeight) * 0.72, height * 0.985, closedness);
 
   // A trimmed foot ring is cut in a little at the very bottom, then steps out.
@@ -169,10 +169,12 @@ function throwingLineOffset(height, shape, strength) {
   const ridgeSpacing = clamp(shape.height / 18, 0.03, 0.055);
   const frequency = (Math.PI * 2) / ridgeSpacing;
   const wave = Math.sin(height * frequency) + 0.35 * Math.sin(height * frequency * 2.3 + 1.7);
+  // Some ridges are deeper than others, like real finger marks
+  const unevenness = 0.55 + 0.45 * Math.sin(height * 7.3 + 0.8);
   const relativeHeight = height / shape.height;
   const fade = smoothstep(0.06, 0.2, relativeHeight) * (1 - smoothstep(0.9, 0.99, relativeHeight));
-  const amplitude = 0.0011 * strength * shape.throwingLines;
-  return wave * amplitude * fade;
+  const amplitude = 0.001 * strength * shape.throwingLines;
+  return wave * unevenness * amplitude * fade;
 }
 
 // Find the outside radius at a given height, by looking it up in the sampled outside points.
@@ -291,6 +293,14 @@ export function lumpOffset(angle, relativeHeight) {
     0.3 * Math.sin(angle * 4 - relativeHeight * 5.5 + 0.4) +
     0.25 * Math.sin(angle * 2 + relativeHeight * 9 + 2.2)
   );
+}
+
+// The outside radius at a height between 0 (foot) and 1 (lip), without throwing lines.
+// Used to attach a handle to the side of a jug.
+export function outsideRadiusAt(shapeInput, relativeHeight) {
+  const shape = completeShape({ ...shapeInput, throwingLines: 0 });
+  const outerPoints = sampleSmoothCurve(buildOuterControlPoints(shape), 64);
+  return outerRadiusAtHeight(outerPoints, relativeHeight * shape.height);
 }
 
 /*

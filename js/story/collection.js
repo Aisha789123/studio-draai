@@ -55,8 +55,11 @@ function buildPieceItem(piece) {
   return item;
 }
 
-export function initCollection({ viewer } = {}) {
+let reducedMotionPreferred = false;
+
+export function initCollection({ viewer, reducedMotion = false } = {}) {
   pieceViewer = viewer || null;
+  reducedMotionPreferred = reducedMotion;
   const grid = document.getElementById('workGrid');
   pieces.forEach((piece) => {
     grid.append(buildPieceItem(piece));
@@ -65,14 +68,37 @@ export function initCollection({ viewer } = {}) {
 }
 
 // Swap the flat SVG pictures for pictures rendered by the 3D code, one by one.
+// Between two pictures we give the browser a moment, so scrolling stays smooth.
 export async function renderCollectionImages(renderImage) {
   for (const piece of pieces) {
     const image = document.querySelector(`[data-piece="${piece.id}"] .piece__image`);
-    const dataUrl = await renderImage(piece);
-    if (image && dataUrl) {
+    if (!image) {
+      continue;
+    }
+    // Match the picture to the shape of its frame (most are 4:5, one is wider).
+    const frame = image.parentElement.getBoundingClientRect();
+    const aspect = frame.width > 0 && frame.height > 0 ? frame.width / frame.height : 0.8;
+    const height = 1000;
+    const width = Math.round(height * aspect);
+    await waitForIdle();
+    const dataUrl = renderImage(piece, { width, height });
+    if (dataUrl) {
+      image.width = width;
+      image.height = height;
       image.src = dataUrl;
     }
   }
+}
+
+// Wait until the browser has a quiet moment (or at most a short while).
+function waitForIdle() {
+  return new Promise((resolve) => {
+    if (window.requestIdleCallback) {
+      window.requestIdleCallback(() => resolve(), { timeout: 300 });
+    } else {
+      window.setTimeout(resolve, 60);
+    }
+  });
 }
 
 function setUpPanel() {
@@ -132,7 +158,7 @@ function setUpPanel() {
     panel.showModal();
     document.body.classList.add('panel-open');
     if (pieceViewer) {
-      pieceViewer.showLive(view, piece);
+      pieceViewer.showLive(view, piece, { reducedMotion: reducedMotionPreferred });
     }
   }
 

@@ -12,14 +12,16 @@
 */
 
 import { initHeader } from './story/header.js';
-import { initCollection } from './story/collection.js';
+import { initCollection, renderCollectionImages } from './story/collection.js';
 import { initWorkshops } from './story/workshops-section.js';
 import { initNewsletter } from './story/newsletter.js';
 import { initGlazesSection } from './story/glazes-section.js';
 import { initProcess, processSteps, finishedVaseShape } from './story/process.js';
 import { initKiln } from './story/kiln.js';
+import { initReveals } from './story/reveals.js';
 import { createStage, isWebGLAvailable } from './scene/stage.js';
 import { createVase } from './scene/vase.js';
+import { createPieceViewer } from './scene/piece-viewer.js';
 import { buildSilhouettePath } from './scene/vase-shape.js';
 import { rawClay } from './scene/glazes.js';
 import { dampingFactor, isMobileScreen, lerp, prefersReducedMotion } from './utils/helpers.js';
@@ -87,7 +89,7 @@ function showFallbackDrawings() {
   });
 }
 
-// Build the 3D stage and the pot. Returns null when 3D is not possible.
+// Build the 3D stage, the pot and the small piece viewer. Returns null when 3D is not possible.
 function setUpStage({ isMobile, reducedMotion }) {
   if (!isWebGLAvailable()) {
     return null;
@@ -97,7 +99,8 @@ function setUpStage({ isMobile, reducedMotion }) {
     const stage = createStage(canvas, { sections: stageSections, isMobile, reducedMotion });
     const vase = createVase({ isMobile });
     stage.potHolder.add(vase.mesh);
-    return { stage, vase };
+    const viewer = createPieceViewer();
+    return { stage, vase, viewer };
   } catch (error) {
     return null;
   }
@@ -178,15 +181,15 @@ function start() {
     setUpSmoothScrolling();
   }
 
-  // 1. Content that does not need any library
-  initHeader({ scrollTo: scrollToElement });
-  initCollection();
-  initWorkshops();
-  initNewsletter();
-
-  // 2. The 3D stage
+  // 1. The 3D stage (or null when the browser cannot do 3D)
   const scene = setUpStage({ isMobile, reducedMotion });
   let director = null;
+
+  // 2. Content that does not need any library
+  initHeader({ scrollTo: scrollToElement });
+  initCollection({ viewer: scene ? scene.viewer : null, reducedMotion });
+  initWorkshops();
+  initNewsletter();
 
   // 3. The sections that control the pot. Each one reports its look to the director.
   const process = initProcess({
@@ -236,10 +239,16 @@ function start() {
   }
 
   if (useMotion) {
+    initReveals({ heroDelay: 0.3 });
     window.ScrollTrigger.refresh();
   }
 
   document.getElementById('loader').classList.add('is-done');
+
+  // Draw the collection pictures with the 3D code, once the page is up.
+  if (scene) {
+    renderCollectionImages(scene.viewer.renderImage);
+  }
 }
 
 start();

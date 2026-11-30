@@ -28,7 +28,8 @@ export const pieces = [
       neckWidth: 0.25,
       lipFlare: 0.008,
       wallThickness: 0.016,
-      footRing: 1
+      footRing: 1,
+      throwingLines: 0.6
     }
   },
   {
@@ -50,7 +51,8 @@ export const pieces = [
       neckWidth: 0.085,
       lipFlare: 0.035,
       wallThickness: 0.018,
-      footRing: 1
+      footRing: 1,
+      throwingLines: 0.6
     }
   },
   {
@@ -73,7 +75,8 @@ export const pieces = [
       neckWidth: 0.135,
       lipFlare: 0.03,
       wallThickness: 0.017,
-      footRing: 1
+      footRing: 1,
+      throwingLines: 0.6
     }
   },
   {
@@ -95,7 +98,8 @@ export const pieces = [
       neckWidth: 0.51,
       lipFlare: 0.012,
       wallThickness: 0.02,
-      footRing: 1
+      footRing: 1,
+      throwingLines: 0.6
     }
   },
   {
@@ -118,7 +122,8 @@ export const pieces = [
       neckWidth: 0.13,
       lipFlare: 0.006,
       wallThickness: 0.012,
-      footRing: 1
+      footRing: 1,
+      throwingLines: 0.35
     }
   },
   {
@@ -140,7 +145,8 @@ export const pieces = [
       neckWidth: 0.042,
       lipFlare: 0.022,
       wallThickness: 0.016,
-      footRing: 1
+      footRing: 1,
+      throwingLines: 0.6
     }
   }
 ];

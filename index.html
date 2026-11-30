@@ -129,7 +129,7 @@
       </h1>
 
       <div class="hero__bottom">
-        <p class="hero__intro" data-reveal>
+        <p class="hero__intro">
           Studio Draai is the workshop of Noor Vermeulen. Stoneware bowls, cups, jugs and vases,
           thrown on the wheel in an old shipyard shed and fired to 1240 °C.
           Ten minutes on the free ferry from Centraal.
@@ -482,7 +482,7 @@
   </footer>
 
   <!-- Side panel for one collection piece. Opened by js/story/collection.js -->
-  <dialog class="piece-panel" id="piecePanel" aria-labelledby="piecePanelTitle">
+  <dialog class="piece-panel" id="piecePanel" aria-labelledby="piecePanelTitle" data-lenis-prevent>
     <div class="piece-panel__inner">
       <button class="piece-panel__close mono" type="button" id="piecePanelClose">Close</button>
       <div class="piece-panel__view" id="piecePanelView">
@@ -500,7 +500,7 @@
   </dialog>
 
   <!-- Booking form for a workshop. Opened by js/story/workshops-section.js -->
-  <dialog class="booking" id="bookingDialog" aria-labelledby="bookingTitle">
+  <dialog class="booking" id="bookingDialog" aria-labelledby="bookingTitle" data-lenis-prevent>
     <form class="booking__form" id="bookingForm" novalidate>
       <button class="booking__close mono" type="button" id="bookingClose">Close</button>
       <p class="mono booking__kicker">Book a spot</p>

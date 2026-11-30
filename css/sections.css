@@ -753,6 +753,20 @@ body.is-dark .site-header .button--solid:focus-visible {
   object-fit: contain;
 }
 
+/* When the live 3D view is there, it replaces the still picture */
+.piece-panel__view canvas {
+  cursor: grab;
+  touch-action: pan-y;
+}
+
+.piece-panel__view canvas:active {
+  cursor: grabbing;
+}
+
+.has-live-view .piece-panel__image {
+  opacity: 0;
+}
+
 .piece-panel__info {
   display: grid;
   align-content: start;
