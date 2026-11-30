@@ -11,26 +11,24 @@ const hideAfter = 120;
 
 /*
   The header floats over the page, so it must switch to light text when a dark section
-  (the kiln or the footer) slides underneath it. We watch a thin strip at the top of the
-  window: when a dark section is in that strip, the body gets .is-dark.
+  (the kiln or the footer) slides underneath it. On every scroll we look at the line through
+  the middle of the header: when a dark section covers that line, the body gets .is-dark.
 */
 function watchDarkSections() {
-  const darkSections = document.querySelectorAll('.kiln, .site-footer');
-  const underHeader = new Set();
-  const observer = new IntersectionObserver(
-    (entries) => {
-      entries.forEach((entry) => {
-        if (entry.isIntersecting) {
-          underHeader.add(entry.target);
-        } else {
-          underHeader.delete(entry.target);
-        }
-      });
-      document.body.classList.toggle('is-dark', underHeader.size > 0);
-    },
-    { rootMargin: '0px 0px -95% 0px' }
-  );
-  darkSections.forEach((section) => observer.observe(section));
+  const darkSections = Array.from(document.querySelectorAll('.kiln, .site-footer'));
+
+  function update() {
+    const line = document.getElementById('siteHeader').offsetHeight / 2;
+    const isDark = darkSections.some((section) => {
+      const rect = section.getBoundingClientRect();
+      return rect.top < line && rect.bottom > line;
+    });
+    document.body.classList.toggle('is-dark', isDark);
+  }
+
+  window.addEventListener('scroll', update, { passive: true });
+  window.addEventListener('resize', update);
+  update();
 }
 
 export function initHeader({ scrollTo }) {

@@ -1652,6 +1652,12 @@ body.is-dark .site-header .button--solid:focus-visible {
 /* ---------- Tablet ---------- */
 
 @media (max-width: 1080px) {
+  /* Visit: labels above their values, so the narrower column still reads well */
+  .visit__details > div {
+    grid-template-columns: 1fr;
+    gap: var(--space-1);
+  }
+
   .glaze-list {
     grid-column: 8 / span 5;
   }
