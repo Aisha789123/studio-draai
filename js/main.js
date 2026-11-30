@@ -319,6 +319,12 @@ async function start() {
     initCursor();
   }
 
+  // Draw the collection pictures with the 3D code now, while the loader is still up,
+  // so they are ready long before anyone scrolls down to them.
+  if (scene) {
+    renderCollectionImages(scene.viewer.renderImage);
+  }
+
   // Keep the loader up for at least a short moment, so it does not flash.
   const elapsed = performance.now() - startTime;
   if (elapsed < 900 && !reducedMotion) {
@@ -331,8 +337,6 @@ async function start() {
   }
   if (scene) {
     scene.stage.playIntro();
-    // Draw the collection pictures with the 3D code, now that the page is up.
-    renderCollectionImages(scene.viewer.renderImage);
   }
 
   // Fonts or pictures can change the page height a little; let the scroll animations measure again.

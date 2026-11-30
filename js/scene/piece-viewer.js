@@ -15,6 +15,30 @@ import { completeShape, outsideRadiusAt, profileDetail } from './vase-shape.js';
 
 const backgroundColour = new THREE.Color('#F4EFE6');
 
+// A soft dark blot under the pot, so it stands on the table instead of floating above it.
+function createTableShadow() {
+  const size = 256;
+  const shadowCanvas = document.createElement('canvas');
+  shadowCanvas.width = size;
+  shadowCanvas.height = size;
+  const context = shadowCanvas.getContext('2d');
+  const gradient = context.createRadialGradient(size / 2, size / 2, 0, size / 2, size / 2, size / 2);
+  gradient.addColorStop(0, 'rgba(30, 20, 14, 0.5)');
+  gradient.addColorStop(0.5, 'rgba(30, 20, 14, 0.2)');
+  gradient.addColorStop(1, 'rgba(30, 20, 14, 0)');
+  context.fillStyle = gradient;
+  context.fillRect(0, 0, size, size);
+  const texture = new THREE.CanvasTexture(shadowCanvas);
+  texture.colorSpace = THREE.SRGBColorSpace;
+  const mesh = new THREE.Mesh(
+    new THREE.PlaneGeometry(1, 1),
+    new THREE.MeshBasicMaterial({ map: texture, transparent: true, depthWrite: false })
+  );
+  mesh.rotation.x = -Math.PI / 2;
+  mesh.position.y = 0.001;
+  return mesh;
+}
+
 /*
   A pulled handle for the jug: a tube that follows a curve from the shoulder,
   out and down, back to the lower body. Built in the pot's own coordinates,
@@ -87,6 +111,8 @@ export function createPieceViewer() {
   floor.rotation.x = -Math.PI / 2;
   floor.receiveShadow = true;
   scene.add(floor);
+  const tableShadow = createTableShadow();
+  scene.add(tableShadow);
 
   // Room for up to two pots (for the set of two cups). They share one turning group.
   const turntable = new THREE.Group();
@@ -141,7 +167,10 @@ export function createPieceViewer() {
     }
 
     turntable.rotation.y = 0.5;
-    return { width: count * widest * 2 + (count - 1) * gap, height: shape.height + 0.03, count };
+    const width = count * widest * 2 + (count - 1) * gap;
+    // The soft table shadow is a bit wider than the foot, and wider still for two cups.
+    tableShadow.scale.set(width * 1.35, Math.max(widest * 2.2, width * 0.6), 1);
+    return { width, height: shape.height + 0.03, count };
   }
 
   // Move the camera so the piece fits nicely in the picture, looking slightly down.
@@ -164,12 +193,12 @@ export function createPieceViewer() {
     options.width / options.height are the picture size in pixels.
     options.background: true paints the bone colour behind the pot (for the grid).
   */
-  function renderImage(piece, { width = 720, height = 900, background = true, type = 'image/jpeg' } = {}) {
+  function renderImage(piece, { width = 720, height = 900, background = true, tone = null, type = 'image/jpeg' } = {}) {
     const size = setPiece(piece);
     const supersample = 1.5;
     renderer.setPixelRatio(1);
     renderer.setSize(Math.round(width * supersample), Math.round(height * supersample), false);
-    scene.background = background ? backgroundColour : null;
+    scene.background = background ? (tone ? new THREE.Color(tone) : backgroundColour) : null;
     frameCamera(size, width / height);
     renderer.render(scene, camera);
 
@@ -184,12 +213,16 @@ export function createPieceViewer() {
     return output.toDataURL(type, 0.9);
   }
 
-  // The live loop in the side panel: turn slowly, and follow the mouse or finger when dragged.
+  // How fast the live view turns, in radians per second (the cards turn a little faster).
+  let liveSpin = 0.45;
+  let liveMaxPixelRatio = 3;
+
+  // The live loop: turn slowly, and follow the mouse or finger when dragged.
   function renderLive() {
     const deltaSeconds = Math.min(clock.getDelta(), 1 / 20);
     if (!isDragging) {
       dragVelocity *= Math.exp(-2.5 * deltaSeconds);
-      turntable.rotation.y += (0.45 + dragVelocity) * deltaSeconds;
+      turntable.rotation.y += (liveSpin + dragVelocity) * deltaSeconds;
     }
     renderer.render(scene, camera);
     liveFrame = window.requestAnimationFrame(renderLive);
@@ -201,7 +234,7 @@ export function createPieceViewer() {
     }
     const rect = liveContainer.getBoundingClientRect();
     // At least twice the screen pixels, so the browser's scaling smooths the edges.
-    renderer.setPixelRatio(Math.min(Math.max(window.devicePixelRatio * 1.5, 2), 3));
+    renderer.setPixelRatio(Math.min(Math.max(window.devicePixelRatio * 1.5, 2), liveMaxPixelRatio));
     renderer.setSize(rect.width, rect.height, false);
     camera.aspect = rect.width / rect.height;
     camera.updateProjectionMatrix();
@@ -235,13 +268,24 @@ export function createPieceViewer() {
   return {
     renderImage,
 
-    // Start showing a piece turning inside a container element (the panel).
-    showLive(container, piece, { reducedMotion = false } = {}) {
+    /*
+      Start showing a piece turning inside a container element: the side panel, or a
+      collection card while the mouse is over it. Options:
+        tone: paint this background colour (cards), or leave it see-through (panel);
+        spin: turning speed; maxPixelRatio: lower for the cards, which are big.
+    */
+    showLive(container, piece, { reducedMotion = false, tone = null, spin = 0.45, maxPixelRatio = 3 } = {}) {
+      if (liveContainer && liveContainer !== container) {
+        liveContainer.classList.remove('has-live-view');
+      }
       liveContainer = container;
+      liveSpin = spin;
+      liveMaxPixelRatio = maxPixelRatio;
+      dragVelocity = 0;
       container.append(canvas);
       container.classList.add('has-live-view');
       const size = setPiece(piece);
-      scene.background = null;
+      scene.background = tone ? new THREE.Color(tone) : null;
       resizeLive();
       frameCamera(size, camera.aspect);
       clock.getDelta();
@@ -252,6 +296,11 @@ export function createPieceViewer() {
         renderLive();
       }
       window.addEventListener('resize', resizeLive);
+    },
+
+    // Is the live view showing inside this container right now?
+    isShowingIn(container) {
+      return liveContainer === container;
     },
 
     // Stop the live view and take the canvas out of the panel.

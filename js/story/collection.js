@@ -4,6 +4,10 @@
   js/scene/piece-viewer.js renders every piece from its shape numbers; when it does not,
   we draw a flat SVG outline from the same numbers (see buildSilhouettePath).
   Clicking a piece opens the side panel with its details and, if possible, the pot turning in 3D.
+
+  The grid is an editorial layout of two rows: one large piece with two smaller ones next to it,
+  and the second row mirrored. So there is always a piece on screen while you scroll through it.
+  On a computer with a mouse, the pot in a card slowly turns while you hover over it.
 */
 
 import { pieces, formatPrice } from '../data/pieces.js';
@@ -12,15 +16,44 @@ import { buildSilhouettePath } from '../scene/vase-shape.js';
 
 let pieceViewer = null;
 
-// A flat picture of a piece as an SVG image, used when there is no WebGL.
+/*
+  The order of the grid, and where each piece goes:
+  - large: the big piece of a row (it is as tall as the two small ones together);
+  - slot: its place in the layout (see .piece--slot-1 to -6 in css/sections.css);
+  - tone: the warm background of its card, every one a slightly different shade of bone.
+*/
+const gridLayout = [
+  { id: 'tall-vase', slot: 1, large: true, tone: '#EFE7DB' },
+  { id: 'kom-03', slot: 2, tone: '#F4EEE5' },
+  { id: 'kan', slot: 3, tone: '#ECE3D6' },
+  { id: 'wide-bowl', slot: 4, tone: '#F2EBE0' },
+  { id: 'beker-set', slot: 5, tone: '#EDE5DA' },
+  { id: 'bottle', slot: 6, large: true, tone: '#F1E9DD' }
+];
+
+function layoutFor(piece) {
+  return gridLayout.find((entry) => entry.id === piece.id) || { slot: 0, tone: '#F4EFE6' };
+}
+
+/*
+  A flat picture of a piece as an SVG image: the outline of the pot, made from its shape numbers.
+  It is the soft placeholder while the 3D picture is being made, and the final picture when
+  there is no WebGL. Its size follows the frame, so nothing jumps when the real picture arrives.
+*/
 export function buildFallbackImage(piece, width = 800, height = 1000) {
   const glaze = findGlaze(piece.glaze);
-  const path = buildSilhouettePath(piece.shape, width, height, 0.2);
+  const tone = layoutFor(piece).tone;
+  const drawingSize = Math.min(width, height * 0.8);
+  const path = buildSilhouettePath(piece.shape, drawingSize, drawingSize * 1.25, 0.2);
+  const offsetX = (width - drawingSize) / 2;
+  const offsetY = (height - drawingSize * 1.25) / 2;
   const svg = `
     <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${width} ${height}">
-      <rect width="100%" height="100%" fill="#F4EFE6"/>
-      <ellipse cx="${width / 2}" cy="${height * 0.81}" rx="${width * 0.26}" ry="${height * 0.018}" fill="#2B211B" opacity="0.12"/>
-      <path d="${path}" fill="${glaze.colour}" stroke="#2B211B" stroke-opacity="0.35" stroke-width="1.5"/>
+      <rect width="100%" height="100%" fill="${tone}"/>
+      <g transform="translate(${offsetX} ${offsetY})">
+        <ellipse cx="${drawingSize / 2}" cy="${drawingSize * 1.25 * 0.81}" rx="${drawingSize * 0.26}" ry="${drawingSize * 0.022}" fill="#2B211B" opacity="0.12"/>
+        <path d="${path}" fill="${glaze.colour}" fill-opacity="0.75" stroke="#2B211B" stroke-opacity="0.25" stroke-width="1.5"/>
+      </g>
     </svg>`;
   return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
 }
@@ -33,14 +66,16 @@ function describePiece(piece) {
 
 function buildPieceItem(piece) {
   const glaze = findGlaze(piece.glaze);
+  const layout = layoutFor(piece);
   const item = document.createElement('li');
-  item.className = 'piece' + (piece.sold ? ' piece--sold' : '');
+  item.className = 'piece piece--slot-' + layout.slot + (layout.large ? ' piece--large' : '') + (piece.sold ? ' piece--sold' : '');
+  item.style.setProperty('--card-tone', layout.tone);
   item.setAttribute('data-reveal', '');
 
   item.innerHTML = `
     <button class="piece__button" type="button" data-piece="${piece.id}" aria-haspopup="dialog">
       <span class="piece__figure">
-        <img class="piece__image" src="${buildFallbackImage(piece)}" alt="${describePiece(piece)}" width="800" height="1000" loading="lazy" decoding="async">
+        <img class="piece__image" src="${buildFallbackImage(piece)}" alt="${describePiece(piece)}" width="800" height="1000" decoding="async">
         ${piece.sold ? '<span class="piece__tag piece__tag--sold mono">Sold</span>' : ''}
         <span class="piece__number mono">Piece ${piece.number}</span>
       </span>
@@ -65,10 +100,67 @@ export function initCollection({ viewer, reducedMotion = false, onAskAbout = nul
   askAboutPiece = onAskAbout;
   reducedMotionPreferred = reducedMotion;
   const grid = document.getElementById('workGrid');
-  pieces.forEach((piece) => {
-    grid.append(buildPieceItem(piece));
+  gridLayout.forEach((entry) => {
+    const piece = pieces.find((item) => item.id === entry.id);
+    if (piece) {
+      grid.append(buildPieceItem(piece));
+    }
+  });
+  // The placeholders now get the real shape of their frames.
+  grid.querySelectorAll('.piece__image').forEach((image) => {
+    const piece = pieces.find((item) => item.id === image.closest('[data-piece]').getAttribute('data-piece'));
+    const frame = image.parentElement.getBoundingClientRect();
+    if (frame.width > 0 && frame.height > 0) {
+      const height = 1000;
+      const width = Math.round(height * (frame.width / frame.height));
+      image.width = width;
+      image.height = height;
+      image.src = buildFallbackImage(piece, width, height);
+    }
   });
   setUpPanel();
+  if (pieceViewer && !reducedMotion && window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
+    setUpHoverTurning(grid);
+  }
+}
+
+// True once all the still pictures are rendered; the hover turning waits for that.
+let stillsReady = false;
+
+/*
+  While the mouse is over a card, the pot in it turns slowly. We borrow the small piece
+  viewer: its canvas is put on top of the picture, with the same framing and the same
+  background tone, so the still picture seems to start turning. When the mouse leaves,
+  the canvas fades out and the still picture is there again.
+*/
+function setUpHoverTurning(grid) {
+  grid.addEventListener('pointerover', (event) => {
+    if (event.pointerType !== 'mouse' || !stillsReady) {
+      return;
+    }
+    const button = event.target.closest('[data-piece]');
+    const panel = document.getElementById('piecePanel');
+    if (!button || panel.open) {
+      return;
+    }
+    const figure = button.querySelector('.piece__figure');
+    if (pieceViewer.isShowingIn(figure)) {
+      return;
+    }
+    const piece = pieces.find((item) => item.id === button.getAttribute('data-piece'));
+    pieceViewer.showLive(figure, piece, { tone: layoutFor(piece).tone, spin: 0.9, maxPixelRatio: 1.5 });
+  });
+
+  grid.addEventListener('pointerout', (event) => {
+    const button = event.target.closest('[data-piece]');
+    if (!button || button.contains(event.relatedTarget)) {
+      return;
+    }
+    const figure = button.querySelector('.piece__figure');
+    if (pieceViewer.isShowingIn(figure)) {
+      pieceViewer.hideLive();
+    }
+  });
 }
 
 // Swap the flat SVG pictures for pictures rendered by the 3D code, one by one.
@@ -85,13 +177,14 @@ export async function renderCollectionImages(renderImage) {
     const height = 1000;
     const width = Math.round(height * aspect);
     await waitForIdle();
-    const dataUrl = renderImage(piece, { width, height });
+    const dataUrl = renderImage(piece, { width, height, tone: layoutFor(piece).tone });
     if (dataUrl) {
       image.width = width;
       image.height = height;
       image.src = dataUrl;
     }
   }
+  stillsReady = true;
 }
 
 // Wait until the browser has a quiet moment (or at most a short while).
@@ -158,6 +251,10 @@ function setUpPanel() {
       return;
     }
     lastButton = button;
+    // If the card was turning under the mouse, stop that first: the panel gets the live view now.
+    if (pieceViewer) {
+      pieceViewer.hideLive();
+    }
     fillPanel(piece);
     panel.classList.remove('is-closing');
     panel.showModal();
