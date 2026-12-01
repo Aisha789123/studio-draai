@@ -207,10 +207,6 @@ em {
   letter-spacing: -0.035em;
 }
 
-.section-num {
-  color: var(--page-muted);
-}
-
 .section-lede {
   max-width: 34ch;
   font-size: var(--size-large);

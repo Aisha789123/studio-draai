@@ -384,10 +384,6 @@ body.is-dark .cursor.is-hovering {
   letter-spacing: -0.03em;
 }
 
-.mobile-menu__list a .mono {
-  color: var(--slip-grey-text);
-}
-
 .mobile-menu__foot {
   display: grid;
   gap: var(--space-1);
@@ -416,7 +412,7 @@ section {
   padding: var(--space-9) var(--gutter);
 }
 
-/* Section titles get a number above them and a thin line on top */
+/* A section title with its short intro line underneath */
 .section-head {
   display: grid;
   gap: var(--space-5);

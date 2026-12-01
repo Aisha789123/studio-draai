@@ -1,6 +1,6 @@
 /*
   pieces.js - the six pieces in the collection, written as data.
-  Each piece has the text for the grid and the side panel (number, size, clay, glaze, price),
+  Each piece has the text for the grid and the side panel (name, size, clay, glaze, price),
   and a "shape" with the numbers that js/scene/vase-shape.js turns into a 3D form.
   The pictures in the collection are rendered from these numbers when the page loads,
   so there are no photos: change a number here and the picture changes too.
@@ -11,7 +11,6 @@
 export const pieces = [
   {
     id: 'kom-03',
-    number: '014',
     title: 'Kom 03',
     type: 'Bowl',
     glaze: 'GL-04',
@@ -33,7 +32,6 @@ export const pieces = [
   },
   {
     id: 'tall-vase',
-    number: '021',
     title: 'Tall vase',
     type: 'Vase',
     glaze: 'GL-09',
@@ -55,7 +53,6 @@ export const pieces = [
   },
   {
     id: 'kan',
-    number: '027',
     title: 'Kan',
     type: 'Jug',
     glaze: 'GL-12',
@@ -78,7 +75,6 @@ export const pieces = [
   },
   {
     id: 'wide-bowl',
-    number: '033',
     title: 'Wide bowl',
     type: 'Serving bowl',
     glaze: 'GL-01',
@@ -100,7 +96,6 @@ export const pieces = [
   },
   {
     id: 'beker-set',
-    number: '038',
     title: 'Beker, set of two',
     type: 'Cups',
     glaze: 'GL-07',
@@ -123,7 +118,6 @@ export const pieces = [
   },
   {
     id: 'bottle',
-    number: '040',
     title: 'Bottle',
     type: 'Bottle vase',
     glaze: 'GL-04',

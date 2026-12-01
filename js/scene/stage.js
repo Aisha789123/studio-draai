@@ -20,11 +20,11 @@ const potTilt = 0.24; // radians, about 14 degrees: enough to look into the pot
 
 // The size of the "composition" (pot plus wheel) in 3D units, used to fit it inside an anchor box.
 // Its height depends on the pot: a tall pot needs more room than a lump (see fitComposition).
-// For sections with settings.fitPot (Make yours), the box is fitted to the pot itself instead.
+// For sections with settings.fitPot (Design your own), the box is fitted to the pot itself instead.
 const wheelCompositionWidth = 1.6;
 const compositionBottom = -0.22;
 
-// The small turntable base the pot stands on in "Make yours": its height in 3D units.
+// The small turntable base the pot stands on in "Design your own": its height in 3D units.
 const baseHeight = 0.05;
 
 // How far (in CSS pixels) an anchor box must be outside the window before the pot counts as
@@ -415,7 +415,7 @@ export function createStage(canvas, options) {
   floor.receiveShadow = true;
   tiltGroup.add(floor);
 
-  // The turntable base for "Make yours" (see updateTurntableBase). Its profile has radius 1,
+  // The turntable base for "Design your own" (see updateTurntableBase). Its profile has radius 1,
   // and is scaled to the pot's width every frame. Listed from the bottom up, like the wheel.
   const turntableBase = new THREE.Mesh(
     new THREE.LatheGeometry([
@@ -529,7 +529,7 @@ export function createStage(canvas, options) {
     let bottom = compositionBottom;
     compositionWidth = wheelCompositionWidth;
 
-    // "Make yours": fit the box around the pot and its base, whatever its height and width.
+    // "Design your own": fit the box around the pot and its base, whatever its height and width.
     // The pot is seen slightly from above, so its width also takes a little room up and down.
     if (settings.fitPot) {
       const radius = Math.max(subjectRadius, 0.12);
@@ -646,7 +646,7 @@ export function createStage(canvas, options) {
   }
 
   /*
-    The turntable base in "Make yours": a low wooden disc a bit wider than the pot, so the pot
+    The turntable base in "Design your own": a low wooden disc a bit wider than the pot, so the pot
     looks like an object on a table. It grows and fades in, and lifts the pot onto its top.
   */
   function updateTurntableBase(target, factor) {

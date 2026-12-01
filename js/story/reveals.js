@@ -91,12 +91,12 @@ export function initReveals() {
   });
 
   // Hide the hero details until playHero() runs.
-  gsap.set('.hero__meta p, .hero__intro, .scroll-hint', { opacity: 0, y: 14 });
+  gsap.set('.hero__intro, .scroll-hint', { opacity: 0, y: 14 });
 
   return {
     playHero() {
       revealHeadline(heroHeadline, 0);
-      gsap.to('.hero__meta p, .hero__intro, .scroll-hint', {
+      gsap.to('.hero__intro, .scroll-hint', {
         opacity: 1,
         y: 0,
         duration: 1.1,

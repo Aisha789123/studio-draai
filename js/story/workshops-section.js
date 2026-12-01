@@ -7,7 +7,6 @@
 
 import { workshops, maxSpots } from '../data/workshops.js';
 import { formatPrice } from '../data/pieces.js';
-import { padNumber } from '../utils/helpers.js';
 
 // A simple email check: something, an @, something, a dot, something.
 const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
@@ -59,7 +58,6 @@ function renderWorkshopList() {
     const isFull = totalSpotsLeft(workshop) === 0;
 
     row.innerHTML = `
-      <p class="workshop__index mono">${padNumber(index + 1, 2)}</p>
       <div class="workshop__main">
         <h3 class="workshop__title">${workshop.title}</h3>
         <p class="workshop__text">${workshop.text}</p>

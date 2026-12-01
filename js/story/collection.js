@@ -77,7 +77,6 @@ function buildPieceItem(piece) {
       <span class="piece__figure">
         <img class="piece__image" src="${buildFallbackImage(piece)}" alt="${describePiece(piece)}" width="800" height="1000" decoding="async">
         ${piece.sold ? '<span class="piece__tag piece__tag--sold mono">Sold</span>' : ''}
-        <span class="piece__number mono">Piece ${piece.number}</span>
       </span>
       <span class="piece__caption">
         <span class="piece__title">${piece.title} — ${glaze.name}</span>
@@ -207,7 +206,7 @@ function setUpPanel() {
 
   function fillPanel(piece) {
     const glaze = findGlaze(piece.glaze);
-    document.getElementById('piecePanelNumber').textContent = 'Piece ' + piece.number + (piece.sold ? ' · Sold' : ' · Available');
+    document.getElementById('piecePanelNumber').textContent = piece.sold ? 'Sold' : 'Available';
     document.getElementById('piecePanelTitle').textContent = piece.title + ' — ' + glaze.name;
     document.getElementById('piecePanelPrice').textContent = formatPrice(piece.price);
 
@@ -230,10 +229,10 @@ function setUpPanel() {
     // The button leads to the contact form, with a message already written for you.
     if (piece.sold) {
       action.textContent = 'Ask about a similar piece';
-      action.dataset.message = 'Hello, ' + piece.title + ' (no. ' + piece.number + ') is sold. Will you make a similar piece?';
+      action.dataset.message = 'Hello, ' + piece.title + ' is sold. Will you make a similar piece?';
     } else {
       action.textContent = 'Reserve this piece';
-      action.dataset.message = 'Hello, I would like to reserve ' + piece.title + ' (no. ' + piece.number + ').';
+      action.dataset.message = 'Hello, I would like to reserve ' + piece.title + '.';
     }
 
     // Start with the still picture; the live 3D view (if any) is placed on top of it.

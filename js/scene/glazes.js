@@ -2,7 +2,7 @@
   glazes.js - the five studio glazes, written as data.
   Each glaze has a code, a name, a colour, and how shiny it is.
   The 3D material (vase.js), the swatches in the glazes section, the collection and the
-  "make yours" tool all read from this one list.
+  "Design your own vase" tool all read from this one list.
 */
 
 // "finish" says how the fired glaze catches the light:

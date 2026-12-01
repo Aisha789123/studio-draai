@@ -1,5 +1,5 @@
 /*
-  glazes-section.js - the "(02) Glazes" section.
+  glazes-section.js - the "Glazes" section.
   It builds the five swatches from js/scene/glazes.js. You can pick a glaze in two ways:
   - by scrolling: the section is pinned for a while, and each part of that scroll is one glaze;
   - by clicking a swatch: the glaze changes and the page scrolls to that glaze's part,

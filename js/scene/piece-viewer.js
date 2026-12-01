@@ -3,7 +3,7 @@
   It has three jobs:
   1. Render a still picture of every collection piece when the page loads (there are no photos).
   2. Show one piece turning in the side panel when you open it in the collection.
-  3. Render a picture of the pot you shaped in "Make yours", for the Save image button.
+  3. Render a picture of the pot you shaped in "Design your own", for the Save image button.
   It uses the same vase code (vase.js) as the big stage, so a piece looks the same everywhere.
   The main stage (stage.js) keeps its own renderer; this one only draws when it is needed.
 */

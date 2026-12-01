@@ -1,8 +1,8 @@
 /*
-  make-yours.js - the "(05) Make yours" tool.
+  make-yours.js - the "Design your own vase" tool.
   Five sliders (height, belly, belly position, neck, lip) and a glaze choice make a shape,
   which js/main.js shows on the big 3D pot. The tool also:
-  - gives the pot a name and a number that follow from its shape (same shape, same number),
+  - gives the pot a short name that follows from its shape and glaze,
   - has a "Random shape" button that picks random values that still look good,
   - saves a PNG picture of the pot (rendered by js/scene/piece-viewer.js),
   - lets you turn the pot by dragging over it.
@@ -11,7 +11,7 @@
 
 import { glazes, findGlaze } from '../scene/glazes.js';
 import { buildSilhouettePath, completeShape } from '../scene/vase-shape.js';
-import { clamp, lerp, padNumber, randomBetween } from '../utils/helpers.js';
+import { clamp, lerp, randomBetween } from '../utils/helpers.js';
 
 // What each slider controls, its range in 3D units (1.0 = 30 cm), and how its value is written.
 const sliderSettings = {
@@ -94,16 +94,6 @@ export function namePot(shape, glaze) {
   return size + ' ' + glaze.name + ' ' + kind;
 }
 
-// A number from 0001 to 9999 that depends on the shape and glaze, so it feels like a real catalogue number.
-export function numberPot(sliderValues, glaze) {
-  const text = Object.values(sliderValues).map((value) => Math.round(value)).join('-') + glaze.code;
-  let hash = 7;
-  for (let index = 0; index < text.length; index += 1) {
-    hash = (hash * 31 + text.charCodeAt(index)) % 9973;
-  }
-  return padNumber(hash + 1, 4);
-}
-
 export function initMakeYours({ onShapeChange, viewer, nudgeRotation, hasWebGL }) {
   const nameElement = document.getElementById('makerName');
   const swatchHolder = document.getElementById('makerSwatches');
@@ -169,7 +159,7 @@ export function initMakeYours({ onShapeChange, viewer, nudgeRotation, hasWebGL }
     changed();
   });
 
-  // ---------- Name, number and the flat drawing ----------
+  // ---------- Name and the flat drawing ----------
 
   function currentShape() {
     return shapeFromSliders(sliderValues);
@@ -177,7 +167,6 @@ export function initMakeYours({ onShapeChange, viewer, nudgeRotation, hasWebGL }
 
   function updateName() {
     const shape = currentShape();
-    nameElement.querySelector('.make__number').textContent = 'No. ' + numberPot(sliderValues, glaze);
     nameElement.querySelector('.make__title').textContent = '“' + namePot(shape, glaze) + '”';
   }
 
@@ -265,14 +254,13 @@ export function initMakeYours({ onShapeChange, viewer, nudgeRotation, hasWebGL }
       context.fill(path);
     }
 
-    // Caption: number, name, and the studio, in the site's fonts.
-    const number = 'No. ' + numberPot(sliderValues, glaze);
+    // Caption: glaze, name, and the studio, in the site's fonts.
     const title = '“' + namePot(piece.shape, glaze) + '”';
     context.fillStyle = '#2B211B';
     context.fillRect(70, 1300, width - 140, 1);
     context.font = '500 22px "IBM Plex Mono", monospace';
     context.fillStyle = '#6E6458';
-    context.fillText(number.toUpperCase() + '  ·  ' + glaze.code, 70, 1350);
+    context.fillText((glaze.code + '  ·  ' + glaze.name).toUpperCase(), 70, 1350);
     context.textAlign = 'right';
     context.fillText('STUDIO DRAAI  ·  AMSTERDAM', width - 70, 1350);
     context.textAlign = 'left';
@@ -281,7 +269,7 @@ export function initMakeYours({ onShapeChange, viewer, nudgeRotation, hasWebGL }
     context.fillText(title, 66, 1432);
 
     const link = document.createElement('a');
-    link.download = 'studio-draai-' + number.replace('No. ', 'no-') + '.png';
+    link.download = 'studio-draai-' + namePot(piece.shape, glaze).toLowerCase().replace(/[^a-z]+/g, '-') + '.png';
     link.href = canvas.toDataURL('image/png');
     document.body.append(link);
     link.click();

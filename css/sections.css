@@ -51,17 +51,6 @@ body.is-dark .site-header .button--solid:focus-visible {
   padding-bottom: var(--space-6);
 }
 
-.hero__meta p {
-  position: absolute;
-  color: var(--page-muted);
-}
-
-.hero__clay {
-  top: 50%;
-  right: var(--gutter);
-  writing-mode: vertical-rl;
-}
-
 /*
   On wider screens the headline takes three lines on the left half ("Handmade / ceramics from / Amsterdam"),
   so the wheel has the right half to itself and never runs into a word.
@@ -149,13 +138,9 @@ body.is-dark .site-header .button--solid:focus-visible {
     width: 80vw;
     height: 33vh;
   }
-
-  .hero__clay {
-    display: none;
-  }
 }
 
-/* ---------- (01) Process ---------- */
+/* ---------- Process ---------- */
 
 .process {
   padding: 0;
@@ -221,10 +206,6 @@ body.is-dark .site-header .button--solid:focus-visible {
   font-size: var(--size-large);
   font-weight: 400;
   line-height: 1.1;
-}
-
-.process-step__meta {
-  color: var(--page-muted);
 }
 
 .process__progress {
@@ -297,7 +278,7 @@ body.is-dark .site-header .button--solid:focus-visible {
   height: 70vh;
 }
 
-/* ---------- (02) Glazes ---------- */
+/* ---------- Glazes ---------- */
 
 .glazes {
   padding: 0;
@@ -423,7 +404,7 @@ body.is-dark .site-header .button--solid:focus-visible {
   height: 70vh;
 }
 
-/* ---------- (03) Kiln ---------- */
+/* ---------- Kiln (the firing) ---------- */
 
 .kiln {
   padding: 0;
@@ -553,7 +534,7 @@ body.is-dark .site-header .button--solid:focus-visible {
   height: 66vh;
 }
 
-/* ---------- (04) Work ---------- */
+/* ---------- Collection ---------- */
 
 .work {
   padding-top: var(--space-10);
@@ -563,10 +544,6 @@ body.is-dark .site-header .button--solid:focus-visible {
   grid-template-columns: repeat(12, minmax(0, 1fr));
   column-gap: var(--column-gap);
   margin-bottom: var(--space-8);
-}
-
-.work__head .section-num {
-  grid-column: 1 / -1;
 }
 
 .work__head .section-title {
@@ -677,14 +654,6 @@ body.is-dark .site-header .button--solid:focus-visible {
   background: var(--wet-umber);
   border-color: var(--wet-umber);
   color: var(--bone);
-}
-
-.piece__number {
-  position: absolute;
-  z-index: 1;
-  top: var(--space-4);
-  right: var(--space-4);
-  color: var(--slip-grey-text);
 }
 
 .piece__caption {
@@ -879,15 +848,11 @@ body.is-dark .site-header .button--solid:focus-visible {
   justify-self: start;
 }
 
-/* ---------- (05) Make yours ---------- */
+/* ---------- Design your own vase ---------- */
 
 .make__head {
   grid-template-columns: repeat(12, minmax(0, 1fr));
   column-gap: var(--column-gap);
-}
-
-.make__head .section-num {
-  grid-column: 1 / -1;
 }
 
 .make__head .section-title {
@@ -1076,10 +1041,6 @@ body.is-dark .site-header .button--solid:focus-visible {
   gap: var(--space-2);
 }
 
-.make__number {
-  color: var(--page-muted);
-}
-
 .make__title {
   font-family: var(--font-display);
   font-size: clamp(1.6rem, 2.6vw, 2.5rem);
@@ -1127,16 +1088,12 @@ body.is-dark .site-header .button--solid:focus-visible {
   transform: none;
 }
 
-/* ---------- (06) Workshops ---------- */
+/* ---------- Workshops ---------- */
 
 .workshops__head {
   grid-template-columns: repeat(12, minmax(0, 1fr));
   column-gap: var(--column-gap);
   margin-bottom: var(--space-7);
-}
-
-.workshops__head .section-num {
-  grid-column: 1 / -1;
 }
 
 .workshops__head .section-title {
@@ -1165,13 +1122,8 @@ body.is-dark .site-header .button--solid:focus-visible {
   transition: background-color 0.5s;
 }
 
-.workshop__index {
-  grid-column: 1 / span 1;
-  color: var(--page-muted);
-}
-
 .workshop__main {
-  grid-column: 2 / span 4;
+  grid-column: 1 / span 5;
   display: grid;
   gap: var(--space-3);
   align-content: start;
@@ -1515,11 +1467,11 @@ body.is-dark .site-header .button--solid:focus-visible {
   }
 
   .workshop__main {
-    grid-column: 2 / span 6;
+    grid-column: 1 / span 7;
   }
 
   .workshop__sessions {
-    grid-column: 2 / span 6;
+    grid-column: 1 / span 7;
   }
 
   .workshop__facts {
@@ -1541,10 +1493,6 @@ body.is-dark .site-header .button--solid:focus-visible {
 @media (max-width: 760px) {
   .hero {
     justify-content: flex-end;
-  }
-
-  .hero__clay {
-    display: none;
   }
 
   .hero__stage {
@@ -1606,7 +1554,7 @@ body.is-dark .site-header .button--solid:focus-visible {
     font-size: 3rem;
   }
 
-  .process-step__body p:not(.process-step__meta) {
+  .process-step__body p {
     font-size: 1rem;
   }
 
@@ -1779,7 +1727,7 @@ body.is-dark .site-header .button--solid:focus-visible {
     grid-template-columns: 1fr;
   }
 
-  /* Make yours: pot first, then the controls */
+  /* Design your own: pot first, then the controls */
   .make__head .section-title,
   .make__head .section-lede {
     grid-column: 1 / -1;
@@ -1820,7 +1768,6 @@ body.is-dark .site-header .button--solid:focus-visible {
     grid-column: 1 / -1;
   }
 
-  .workshop__index,
   .workshop__main,
   .workshop__sessions,
   .workshop__facts,
