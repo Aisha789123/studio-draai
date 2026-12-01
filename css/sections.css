@@ -1088,6 +1088,40 @@ body.is-dark .site-header .button--solid:focus-visible {
   transform: none;
 }
 
+/* ---------- Care and details ---------- */
+
+/* Four short items side by side, each under a thin line, like the rest of the site */
+.care__head {
+  margin-bottom: var(--space-6);
+}
+
+.care__list {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  column-gap: var(--column-gap);
+  row-gap: var(--space-5);
+}
+
+.care__item {
+  display: grid;
+  align-content: start;
+  gap: var(--space-3);
+  padding-top: var(--space-4);
+  border-top: 1px solid var(--page-line);
+}
+
+.care__term {
+  font-family: var(--font-display);
+  font-size: clamp(1.4rem, 2vw, 1.9rem);
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+}
+
+.care__item dd {
+  max-width: 34ch;
+  color: var(--page-muted);
+}
+
 /* ---------- Workshops ---------- */
 
 .workshops__head {
@@ -1479,6 +1513,10 @@ body.is-dark .site-header .button--solid:focus-visible {
     grid-row: 1;
   }
 
+  .care__list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
   .workshop__action {
     grid-column: 8 / span 5;
     grid-row: 2;
@@ -1760,6 +1798,11 @@ body.is-dark .site-header .button--solid:focus-visible {
 
   .make__hint {
     display: none;
+  }
+
+  /* Care and details: one item under the other */
+  .care__list {
+    grid-template-columns: 1fr;
   }
 
   /* Workshops */
