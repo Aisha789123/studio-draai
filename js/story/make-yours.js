@@ -274,7 +274,7 @@ export function initMakeYours({ onShapeChange, viewer, nudgeRotation, hasWebGL }
     context.fillStyle = '#6E6458';
     context.fillText(number.toUpperCase() + '  ·  ' + glaze.code, 70, 1350);
     context.textAlign = 'right';
-    context.fillText('STUDIO DRAAI  ·  AMSTERDAM-NOORD', width - 70, 1350);
+    context.fillText('STUDIO DRAAI  ·  AMSTERDAM', width - 70, 1350);
     context.textAlign = 'left';
     context.font = '400 64px Zodiak, Georgia, serif';
     context.fillStyle = '#2B211B';

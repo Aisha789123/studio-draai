@@ -1,10 +1,10 @@
 # Studio Draai
 
-A one-page website for Studio Draai, a small ceramics studio in Amsterdam-Noord.
+A one-page website for Studio Draai, a small ceramics studio in Amsterdam.
 While you scroll, a lump of clay turns into a vase on a spinning wheel, in real-time 3D.
 It gets glazed, goes into the kiln, and at the end you can shape your own.
 
-Studio Draai is a fictional studio made for this project.
+Studio Draai is a concept studio made for this project.
 
 ## Features
 
@@ -15,7 +15,7 @@ Studio Draai is a fictional studio made for this project.
 - **Kiln** — a dark section that rises like a curtain. The pot glows in real kiln colours (dark red, cherry red, orange, almost white-yellow at 1240 °C), with a flickering warm glow, a few rising embers and a little heat shimmer. After cooling, a soft light sweep reveals the glossy glaze.
 - **Collection rendered from code** — there are no photos. The six pieces are drawn by the same 3D code while the page loads, in a dense editorial grid. With a mouse, the pot in a card turns while you hover over it; clicking opens a side panel with the piece turning in 3D.
 - **Make yours** — sliders, glaze choice, "Surprise me", drag to turn the pot, and save it as a PNG. The view always fits the pot, which stands on a small turntable base.
-- Workshops with a booking form, a visit section with a hand-drawn map, a contact form and a newsletter form (front-end only: nothing is sent).
+- Workshops with a booking form, a contact section with opening hours and a contact form and a newsletter form (front-end only: nothing is sent).
 - Works without WebGL (a drawn outline replaces the 3D) and respects "reduce motion" (no pinning, no flicker, no embers, finished pots).
 
 ## Tech
@@ -86,7 +86,5 @@ assets/favicon.svg             the vase icon
 - The collection pictures are not photos: change the shape numbers or the glaze of a piece in `js/data/pieces.js` and its picture changes too.
 - With "reduce motion" switched on in the system settings, there is no smooth scrolling and no pinning, and the vase is shown finished and still.
 - Without WebGL, every 3D view is replaced by a drawn outline made from the same shape numbers.
-
-Studio Draai and Noor Vermeulen are fictional.
 
 Website by Aisha.

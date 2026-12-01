@@ -1,6 +1,6 @@
 /*
   pieces.js - the six pieces in the collection, written as data.
-  Each piece has the text for the grid and the side panel (number, size, clay, price),
+  Each piece has the text for the grid and the side panel (number, size, clay, glaze, price),
   and a "shape" with the numbers that js/scene/vase-shape.js turns into a 3D form.
   The pictures in the collection are rendered from these numbers when the page loads,
   so there are no photos: change a number here and the picture changes too.
@@ -19,7 +19,6 @@ export const pieces = [
     clay: 'Speckled stoneware',
     price: 48,
     sold: false,
-    note: 'A breakfast bowl. The celadon gathers in the throwing rings on the inside, so it looks a little different with yoghurt than with soup.',
     shape: {
       height: 0.27,
       footWidth: 0.1,
@@ -42,7 +41,6 @@ export const pieces = [
     clay: 'Iron-rich stoneware',
     price: 165,
     sold: true,
-    note: 'Thrown in two parts and joined while still soft. The tenmoku breaks to rust where the shoulder turns.',
     shape: {
       height: 1.13,
       footWidth: 0.13,
@@ -65,7 +63,6 @@ export const pieces = [
     clay: 'Buff stoneware',
     price: 95,
     sold: false,
-    note: 'Pours without dripping, which took eleven tries. The handle is pulled, not rolled, so it is thinner than it looks.',
     handle: true,
     shape: {
       height: 0.73,
@@ -89,7 +86,6 @@ export const pieces = [
     clay: 'Speckled stoneware',
     price: 120,
     sold: false,
-    note: 'For salad, bread or a pile of mandarins. The ash glaze runs slightly towards the middle and leaves a pale ring.',
     shape: {
       height: 0.3,
       footWidth: 0.16,
@@ -112,7 +108,6 @@ export const pieces = [
     clay: 'Porcelain stoneware',
     price: 58,
     sold: false,
-    note: 'No handles, on purpose: you hold them with both hands and wait until the coffee is cool enough.',
     count: 2,
     shape: {
       height: 0.33,
@@ -136,7 +131,6 @@ export const pieces = [
     clay: 'Speckled stoneware',
     price: 110,
     sold: true,
-    note: 'A narrow neck for one branch, not a bouquet. Closing the neck on the wheel is the hardest move in this collection.',
     shape: {
       height: 0.87,
       footWidth: 0.135,

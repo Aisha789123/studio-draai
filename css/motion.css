@@ -126,8 +126,7 @@ html:not(.has-motion) .process-step {
   }
 
   .loader__wheel,
-  .scroll-hint__line::after,
-  .map__area {
+  .scroll-hint__line::after {
     animation: none !important;
   }
 

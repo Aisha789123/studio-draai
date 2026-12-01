@@ -2,7 +2,6 @@
   reveals.js - the calm scroll animations used all over the page.
   - Headlines with data-split slide up word by word, one line after the other.
   - Blocks with data-reveal fade in and move up a little when they scroll into view.
-  - Numbers with data-count count up from zero.
   Everything starts when the element comes into view, and runs only once.
   css/motion.css hides these elements at the start, but only when html has .has-motion,
   so without GSAP (or with reduced motion) everything is simply visible.
@@ -23,21 +22,6 @@ function revealHeadline(element, delay = 0) {
       delay: delay + lineIndex * 0.11,
       stagger: 0.035
     });
-  });
-}
-
-// Count a number up from zero, keeping the same number of digits visible at the end.
-function countUp(element) {
-  const { gsap } = window;
-  const target = Number(element.getAttribute('data-count'));
-  const counter = { value: 0 };
-  gsap.to(counter, {
-    value: target,
-    duration: 1.8,
-    ease: 'power2.out',
-    onUpdate: () => {
-      element.textContent = String(Math.round(counter.value));
-    }
   });
 }
 
@@ -96,7 +80,7 @@ export function initReveals() {
   });
 
   // Thin divider lines draw themselves from left to right.
-  document.querySelectorAll('.workshop-list, .noor__grid, .visit__grid, .hero__bottom').forEach((element) => {
+  document.querySelectorAll('.workshop-list, .visit__grid, .hero__bottom').forEach((element) => {
     element.classList.add('has-line-reveal');
     ScrollTrigger.create({
       trigger: element,
@@ -108,16 +92,6 @@ export function initReveals() {
 
   // Hide the hero details until playHero() runs.
   gsap.set('.hero__meta p, .hero__intro, .scroll-hint', { opacity: 0, y: 14 });
-
-  // Numbers count up once, when they come into view.
-  document.querySelectorAll('[data-count]').forEach((element) => {
-    ScrollTrigger.create({
-      trigger: element,
-      start: 'top 90%',
-      once: true,
-      onEnter: () => countUp(element)
-    });
-  });
 
   return {
     playHero() {

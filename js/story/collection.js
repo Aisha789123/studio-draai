@@ -209,15 +209,13 @@ function setUpPanel() {
     const glaze = findGlaze(piece.glaze);
     document.getElementById('piecePanelNumber').textContent = 'Piece ' + piece.number + (piece.sold ? ' · Sold' : ' · Available');
     document.getElementById('piecePanelTitle').textContent = piece.title + ' — ' + glaze.name;
-    document.getElementById('piecePanelNote').textContent = piece.note;
     document.getElementById('piecePanelPrice').textContent = formatPrice(piece.price);
 
     const specs = [
       ['Type', piece.type],
       ['Size', piece.size],
       ['Clay', piece.clay],
-      ['Glaze', glaze.code + ' ' + glaze.name + ', ' + glaze.finish],
-      ['Fired', 'Gas kiln, cone 10, 1240 °C']
+      ['Glaze', glaze.code + ' ' + glaze.name + ', ' + glaze.finish]
     ];
     const specList = document.getElementById('piecePanelSpecs');
     specList.innerHTML = '';
@@ -233,10 +231,10 @@ function setUpPanel() {
     // The button leads to the contact form, with a message already written for you.
     if (piece.sold) {
       action.textContent = 'Ask about a similar one';
-      action.dataset.message = 'Hi Noor, ' + piece.title + ' (no. ' + piece.number + ') is sold. Will you make something like it again?';
+      action.dataset.message = 'Hello, ' + piece.title + ' (no. ' + piece.number + ') is sold. Will you make something like it again?';
     } else {
       action.textContent = 'Reserve this piece';
-      action.dataset.message = 'Hi Noor, I would like to reserve ' + piece.title + ' (no. ' + piece.number + ').';
+      action.dataset.message = 'Hello, I would like to reserve ' + piece.title + ' (no. ' + piece.number + ').';
     }
 
     // Start with the still picture; the live 3D view (if any) is placed on top of it.

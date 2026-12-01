@@ -17,7 +17,7 @@ import { clamp, smoothstep } from '../utils/helpers.js';
   - around 600 °C a very dark, dull red appears, only visible in a dark room;
   - around 800 °C it is "cherry red";
   - around 1000 °C (bisque) it is bright orange;
-  - towards 1240 °C (cone 10) it goes yellow-orange and almost white-yellow.
+  - towards 1240 °C it goes yellow-orange and almost white-yellow.
   Each stop has a colour and a strength (how much light it gives, 0 to 1).
 */
 const glowStops = [

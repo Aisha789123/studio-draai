@@ -62,8 +62,7 @@ export function initContact() {
   function showSuccess() {
     const firstName = form.elements.name.value.trim().split(' ')[0];
     successText.textContent =
-      'Thanks, ' + firstName + '. Noor reads everything between firings and will write back to ' +
-      form.elements.email.value.trim() + ', usually within two days.';
+      'Thanks, ' + firstName + '. We will reply to ' + form.elements.email.value.trim() + '.';
     form.hidden = true;
     success.hidden = false;
     success.focus();

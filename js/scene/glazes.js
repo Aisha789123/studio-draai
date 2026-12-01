@@ -1,6 +1,6 @@
 /*
   glazes.js - the five studio glazes, written as data.
-  Each glaze has the code Noor writes on the bucket, a name, a colour, and how shiny it is.
+  Each glaze has a code, a name, a colour, and how shiny it is.
   The 3D material (vase.js), the swatches in the glazes section, the collection and the
   "make yours" tool all read from this one list.
 */
@@ -15,35 +15,35 @@ export const glazes = [
     name: 'Ash',
     colour: '#DAD6CC',
     finish: 'satin',
-    line: 'Made with wood ash from a bakery oven in Oostzaan. Satin, pale, a little unpredictable.'
+    line: 'Made with wood ash. It gives a soft, satin surface, and the result can vary from piece to piece.'
   },
   {
     code: 'GL-04',
     name: 'Celadon',
     colour: '#9DB3A0',
     finish: 'glossy',
-    line: 'A pinch of iron in a clear glaze. It pools darker in every throwing line you leave.'
+    line: 'A translucent green glaze. The colour comes from a small amount of iron and collects darker in the grooves.'
   },
   {
     code: 'GL-07',
     name: 'Cobalt',
     colour: '#2C4A7A',
     finish: 'glossy',
-    line: 'Deep blue and very shiny. One gram of cobalt in a hundred grams of glaze is plenty.'
+    line: 'A deep blue made with cobalt oxide.'
   },
   {
     code: 'GL-09',
     name: 'Tenmoku',
     colour: '#3A2418',
     finish: 'glossy',
-    line: 'Almost black, breaking to rust brown on the rims. An old recipe and still the best seller.'
+    line: 'A dark brown to black iron glaze. On edges and rims it turns brown where it is thinner.'
   },
   {
     code: 'GL-12',
     name: 'Shino',
     colour: '#E8C9A6',
     finish: 'matte',
-    line: 'Matte, warm and full of tiny pinholes. Nobody in the studio agrees on how to say it.'
+    line: 'A warm, matte glaze that can go from creamy white to orange.'
   }
 ];
 

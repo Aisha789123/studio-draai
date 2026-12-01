@@ -4,7 +4,7 @@
   a real firing schedule. The scroll is split into four parts:
     1. Bisque firing: the bare clay pot heats up to 1000 °C and starts to glow.
     2. Glazing: the kiln cools, and the pot gets dipped in (still chalky) glaze.
-    3. Glaze firing: up to 1240 °C, cone 10. The glaze melts into glass.
+    3. Glaze firing: up to about 1240 °C. The glaze melts into glass.
     4. Cooling: the glow fades and the finished glaze appears.
   This file updates the big temperature number, the hour counter and the timeline, and
   tells js/main.js what the pot should look like (glaze, heat, firing) at every moment.
@@ -173,7 +173,7 @@ export function initKiln({ onLookChange, canPin, isMobile }) {
     const labels = {
       bisque: 'Bisque firing · hour ' + padNumber(state.hour, 2),
       glazing: 'Out of the kiln · dipping in glaze',
-      glaze: 'Glaze firing · hour ' + padNumber(state.hour, 2) + ' · cone 10',
+      glaze: 'Glaze firing · hour ' + padNumber(state.hour, 2) + '',
       cooling: 'Cooling · hour ' + padNumber(state.hour, 2) + ' · door stays shut'
     };
     hourText.textContent = labels[state.part];
