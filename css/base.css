@@ -207,10 +207,6 @@ em {
   letter-spacing: -0.035em;
 }
 
-.section-title em {
-  font-style: italic;
-}
-
 .section-num {
   color: var(--page-muted);
 }

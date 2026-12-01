@@ -16,7 +16,7 @@ export function initNewsletter() {
     const email = input.value.trim();
 
     if (!emailPattern.test(email)) {
-      message.textContent = 'That address is missing something. Try again?';
+      message.textContent = 'Please enter a valid email address.';
       message.classList.add('is-error');
       input.setAttribute('aria-invalid', 'true');
       input.focus();
@@ -25,7 +25,7 @@ export function initNewsletter() {
 
     message.classList.remove('is-error');
     input.setAttribute('aria-invalid', 'false');
-    message.textContent = 'Done. Next kiln opening lands in ' + email + '.';
+    message.textContent = 'Thank you. We will email ' + email + ' when new pieces are available.';
     form.reset();
   });
 }

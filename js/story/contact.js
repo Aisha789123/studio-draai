@@ -1,8 +1,8 @@
 /*
-  contact.js - the small contact form in the Visit section.
+  contact.js - the small contact form in the Contact section.
   Name, email and a message. The form checks the fields the same way the booking form
-  does, and then shows a friendly "sent" message. There is no server: nothing is sent.
-  The collection panel can also fill in the message for you ("I'd like to reserve piece 03"),
+  does, and then shows a short "sent" message. There is no server: nothing is sent.
+  The collection panel can also fill in the message for you ("I would like to reserve Kom 03"),
   see prefill() below.
 */
 
@@ -41,12 +41,12 @@ export function initContact() {
       problems.push('contactName');
     }
 
-    setFieldError('contactEmail', emailPattern.test(email) ? '' : 'That email address does not look right yet.');
+    setFieldError('contactEmail', emailPattern.test(email) ? '' : 'Please enter a valid email address.');
     if (!emailPattern.test(email)) {
       problems.push('contactEmail');
     }
 
-    setFieldError('contactMessage', message.length < 5 ? 'A few more words, please.' : '');
+    setFieldError('contactMessage', message.length < 5 ? 'Please write a message.' : '');
     if (message.length < 5) {
       problems.push('contactMessage');
     }
@@ -91,6 +91,6 @@ export function initContact() {
       form.hidden = false;
       form.elements.message.value = message;
     },
-    element: document.getElementById('contact')
+    element: document.getElementById('contactBlock')
   };
 }

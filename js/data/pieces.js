@@ -16,7 +16,7 @@ export const pieces = [
     type: 'Bowl',
     glaze: 'GL-04',
     size: 'Ø 15 × 8 cm',
-    clay: 'Speckled stoneware',
+    clay: 'Stoneware',
     price: 48,
     sold: false,
     shape: {
@@ -38,7 +38,7 @@ export const pieces = [
     type: 'Vase',
     glaze: 'GL-09',
     size: 'Ø 13 × 34 cm',
-    clay: 'Iron-rich stoneware',
+    clay: 'Stoneware',
     price: 165,
     sold: true,
     shape: {
@@ -60,7 +60,7 @@ export const pieces = [
     type: 'Jug',
     glaze: 'GL-12',
     size: 'Ø 12 × 22 cm, 1 litre',
-    clay: 'Buff stoneware',
+    clay: 'Stoneware',
     price: 95,
     sold: false,
     handle: true,
@@ -83,7 +83,7 @@ export const pieces = [
     type: 'Serving bowl',
     glaze: 'GL-01',
     size: 'Ø 31 × 9 cm',
-    clay: 'Speckled stoneware',
+    clay: 'Stoneware',
     price: 120,
     sold: false,
     shape: {
@@ -105,7 +105,7 @@ export const pieces = [
     type: 'Cups',
     glaze: 'GL-07',
     size: 'Ø 8 × 10 cm, 250 ml each',
-    clay: 'Porcelain stoneware',
+    clay: 'Stoneware',
     price: 58,
     sold: false,
     count: 2,
@@ -128,7 +128,7 @@ export const pieces = [
     type: 'Bottle vase',
     glaze: 'GL-04',
     size: 'Ø 11 × 26 cm',
-    clay: 'Speckled stoneware',
+    clay: 'Stoneware',
     price: 110,
     sold: true,
     shape: {

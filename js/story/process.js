@@ -1,5 +1,5 @@
 /*
-  process.js - the "(01) From lump to pot" scroll story.
+  process.js - the "How a vase is made" scroll story.
   The section is pinned (it stays on screen) while you scroll, and the scroll position
   moves the clay through six steps, from a rough lump to a trimmed vase. Each step has a
   shape (numbers for js/scene/vase-shape.js), a wheel speed and how wet the clay is.

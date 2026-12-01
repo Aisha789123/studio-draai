@@ -11,7 +11,7 @@ export const workshops = [
   {
     id: 'first-time',
     title: 'First time on the wheel',
-    text: 'For people who have never touched clay, or not since primary school. You centre, open and pull, and go home with two or three pots of your own.',
+    text: 'Learn to center the clay and throw your first bowls. All clay, tools and the firing are included. Your pieces are glazed and ready to pick up after about three weeks.',
     duration: '3 hours',
     price: 85,
     level: 'No experience',
@@ -24,7 +24,7 @@ export const workshops = [
   {
     id: 'bowls-and-cups',
     title: 'Two evenings: bowls & cups',
-    text: 'Evening one, you throw. Evening two, a week later, you trim the feet and add handles if you want them. For people who have done a first workshop.',
+    text: 'Two evenings, one week apart. On the first evening you throw bowls and cups; on the second you trim them and add handles. For people who have done a first workshop.',
     duration: '2 × 3 hours',
     price: 165,
     level: 'Some experience',
@@ -36,7 +36,7 @@ export const workshops = [
   {
     id: 'glaze-day',
     title: 'Glaze day',
-    text: 'A day in the back room. Mixing, test tiles, dipping and pouring, and why Shino never looks the same twice. Bring your own bisque pots or use ours.',
+    text: 'Learn how glazes are mixed and applied. You make test tiles and glaze pieces by dipping and pouring. Bring your own bisque-fired pieces or use ours.',
     duration: '5 hours',
     price: 120,
     level: 'Everyone',

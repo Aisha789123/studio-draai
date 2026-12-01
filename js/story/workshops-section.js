@@ -158,14 +158,14 @@ function setUpBookingDialog() {
     }
 
     if (!emailPattern.test(email)) {
-      setFieldError('bookingEmail', 'That email address does not look right yet.');
+      setFieldError('bookingEmail', 'Please enter a valid email address.');
       firstProblem = firstProblem || 'bookingEmail';
     } else {
       setFieldError('bookingEmail', '');
     }
 
     if (date === '') {
-      setFieldError('bookingDate', 'Pick one of the dates.');
+      setFieldError('bookingDate', 'Please choose a date.');
       firstProblem = firstProblem || 'bookingDate';
     } else {
       setFieldError('bookingDate', '');
@@ -178,14 +178,14 @@ function setUpBookingDialog() {
     return true;
   }
 
-  // Pretend to send the booking and show a friendly confirmation.
+  // Pretend to send the booking and show a short confirmation.
   function showSuccess() {
     const name = form.elements.name.value.trim().split(' ')[0];
     const session = currentWorkshop.sessions.find((item) => item.date === form.elements.date.value);
     successText.textContent =
       'Thanks, ' + name + '. Your spot for “' + currentWorkshop.title + '” on ' + session.label +
-      ' is saved. Wear something that can get muddy, and leave the rings at home. ' +
-      'A confirmation is on its way to ' + form.elements.email.value.trim() + '.';
+      ' is saved. Please wear clothes that can get dirty. ' +
+      'We will send a confirmation to ' + form.elements.email.value.trim() + '.';
     form.hidden = true;
     success.hidden = false;
     document.getElementById('bookingDone').focus();

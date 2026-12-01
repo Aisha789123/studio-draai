@@ -1,16 +1,16 @@
 /*
-  kiln.js - the "(03) Two days in the fire" section.
+  kiln.js - the "The firing" section.
   The section is dark (see css/sections.css), and while you scroll (it is pinned) the kiln goes through
   a real firing schedule. The scroll is split into four parts:
     1. Bisque firing: the bare clay pot heats up to 1000 °C and starts to glow.
     2. Glazing: the kiln cools, and the pot gets dipped in (still chalky) glaze.
     3. Glaze firing: up to about 1240 °C. The glaze melts into glass.
     4. Cooling: the glow fades and the finished glaze appears.
-  This file updates the big temperature number, the hour counter and the timeline, and
+  This file updates the big temperature number and the timeline, and
   tells js/main.js what the pot should look like (glaze, heat, firing) at every moment.
 */
 
-import { clamp, inverseLerp, lerp, padNumber, smoothstep, prefersReducedMotion } from '../utils/helpers.js';
+import { clamp, inverseLerp, lerp, smoothstep, prefersReducedMotion } from '../utils/helpers.js';
 import { temperatureToGlowColour, flickerAt } from '../scene/kiln-fire.js';
 
 const roomTemperature = 20;
@@ -24,9 +24,6 @@ const parts = {
   glaze: { start: 0.37, end: 0.7 },
   cooling: { start: 0.7, end: 1 }
 };
-
-// How many hours each firing takes, for the hour counter.
-const hours = { bisque: 9, glaze: 11, cooling: 36 };
 
 /*
   Work out everything about the kiln at a given scroll progress:
@@ -42,7 +39,6 @@ function kilnStateAtProgress(progress) {
       part: 'bisque',
       partProgress: amount,
       temperature: lerp(roomTemperature, bisqueTemperature, Math.pow(amount, 1.3)),
-      hour: amount * hours.bisque,
       glazed: false,
       firing: 1
     };
@@ -55,7 +51,6 @@ function kilnStateAtProgress(progress) {
       part: 'glazing',
       partProgress: amount,
       temperature: lerp(bisqueTemperature, roomTemperature, smoothstep(0, 0.6, amount)),
-      hour: hours.bisque,
       glazed: amount > 0.5,
       firing: 0
     };
@@ -68,7 +63,6 @@ function kilnStateAtProgress(progress) {
       part: 'glaze',
       partProgress: amount,
       temperature,
-      hour: amount * hours.glaze,
       glazed: true,
       // The glaze melts in the last stretch before the top temperature.
       firing: smoothstep(1150, 1240, temperature)
@@ -81,7 +75,6 @@ function kilnStateAtProgress(progress) {
     part: 'cooling',
     partProgress: amount,
     temperature: lerp(glazeTemperature, 60, 1 - Math.pow(1 - amount, 2.2)),
-    hour: hours.glaze + amount * hours.cooling,
     glazed: true,
     firing: 1
   };
@@ -157,11 +150,9 @@ function setTemperatureTextColour(element, degrees) {
 export function initKiln({ onLookChange, canPin, isMobile }) {
   const section = document.querySelector('.kiln');
   const temperatureText = document.getElementById('kilnTemp');
-  const hourText = document.getElementById('kilnHour');
   const timelineItems = Array.from(document.querySelectorAll('#kilnTimeline li'));
   let state = kilnStateAtProgress(1);
   followWithCurtain(section, () => state.temperature);
-
 
   // Update the numbers and the timeline on the page.
   function updateText() {
@@ -169,14 +160,6 @@ export function initKiln({ onLookChange, canPin, isMobile }) {
     temperatureText.textContent = String(Math.max(rounded, roomTemperature));
     section.style.setProperty('--heat', heatFromTemperature(state.temperature).toFixed(3));
     setTemperatureTextColour(section, state.temperature);
-
-    const labels = {
-      bisque: 'Bisque firing · hour ' + padNumber(state.hour, 2),
-      glazing: 'Out of the kiln · dipping in glaze',
-      glaze: 'Glaze firing · hour ' + padNumber(state.hour, 2) + '',
-      cooling: 'Cooling · hour ' + padNumber(state.hour, 2) + ' · door stays shut'
-    };
-    hourText.textContent = labels[state.part];
 
     // Each timeline line fills up while its part is happening, and stays full afterwards.
     const order = ['bisque', 'glaze', 'cooling'];

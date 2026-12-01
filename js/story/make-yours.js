@@ -3,7 +3,7 @@
   Five sliders (height, belly, belly position, neck, lip) and a glaze choice make a shape,
   which js/main.js shows on the big 3D pot. The tool also:
   - gives the pot a name and a number that follow from its shape (same shape, same number),
-  - has a "Surprise me" button that picks random values that still look good,
+  - has a "Random shape" button that picks random values that still look good,
   - saves a PNG picture of the pot (rendered by js/scene/piece-viewer.js),
   - lets you turn the pot by dragging over it.
   Without WebGL, the pot is drawn as a flat outline instead, and everything else still works.
@@ -201,7 +201,7 @@ export function initMakeYours({ onShapeChange, viewer, nudgeRotation, hasWebGL }
     }
   }
 
-  // ---------- Surprise me ----------
+  // ---------- Random shape ----------
 
   // Random values, kept inside ranges that give a pot you would actually want on a shelf.
   function surprise() {

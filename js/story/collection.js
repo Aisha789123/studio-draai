@@ -1,5 +1,5 @@
 /*
-  collection.js - the "Work" section: the grid of six pieces and the side panel.
+  collection.js - the "Collection" section: the grid of six pieces and the side panel.
   It builds the grid from js/data/pieces.js. The pictures are not photos: when 3D works,
   js/scene/piece-viewer.js renders every piece from its shape numbers; when it does not,
   we draw a flat SVG outline from the same numbers (see buildSilhouettePath).
@@ -80,7 +80,7 @@ function buildPieceItem(piece) {
         <span class="piece__number mono">Piece ${piece.number}</span>
       </span>
       <span class="piece__caption">
-        <span class="piece__title">${piece.title} <em>— ${glaze.name}</em></span>
+        <span class="piece__title">${piece.title} — ${glaze.name}</span>
         <span class="piece__price">${formatPrice(piece.price)}</span>
         <span class="piece__specs mono">${piece.size} · ${piece.clay} · ${glaze.code}</span>
         <span class="piece__more mono"><span>${piece.sold ? 'Sold · see details' : 'View piece'} &rarr;</span></span>
@@ -212,7 +212,6 @@ function setUpPanel() {
     document.getElementById('piecePanelPrice').textContent = formatPrice(piece.price);
 
     const specs = [
-      ['Type', piece.type],
       ['Size', piece.size],
       ['Clay', piece.clay],
       ['Glaze', glaze.code + ' ' + glaze.name + ', ' + glaze.finish]
@@ -230,8 +229,8 @@ function setUpPanel() {
     const action = document.getElementById('piecePanelAction');
     // The button leads to the contact form, with a message already written for you.
     if (piece.sold) {
-      action.textContent = 'Ask about a similar one';
-      action.dataset.message = 'Hello, ' + piece.title + ' (no. ' + piece.number + ') is sold. Will you make something like it again?';
+      action.textContent = 'Ask about a similar piece';
+      action.dataset.message = 'Hello, ' + piece.title + ' (no. ' + piece.number + ') is sold. Will you make a similar piece?';
     } else {
       action.textContent = 'Reserve this piece';
       action.dataset.message = 'Hello, I would like to reserve ' + piece.title + ' (no. ' + piece.number + ').';

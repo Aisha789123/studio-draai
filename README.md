@@ -14,7 +14,7 @@ Studio Draai is a concept studio made for this project.
 - **Glazes** — five studio glazes, each with its own colour and shine. Picking one dips the pot: the new colour rises from the foot up.
 - **Kiln** — a dark section that rises like a curtain. The pot glows in real kiln colours (dark red, cherry red, orange, almost white-yellow at 1240 °C), with a flickering warm glow, a few rising embers and a little heat shimmer. After cooling, a soft light sweep reveals the glossy glaze.
 - **Collection rendered from code** — there are no photos. The six pieces are drawn by the same 3D code while the page loads, in a dense editorial grid. With a mouse, the pot in a card turns while you hover over it; clicking opens a side panel with the piece turning in 3D.
-- **Make yours** — sliders, glaze choice, "Surprise me", drag to turn the pot, and save it as a PNG. The view always fits the pot, which stands on a small turntable base.
+- **Make yours** — sliders, glaze choice, "Random shape", drag to turn the pot, and save it as a PNG. The view always fits the pot, which stands on a small turntable base.
 - Workshops with a booking form, a contact section with opening hours and a contact form and a newsletter form (front-end only: nothing is sent).
 - Works without WebGL (a drawn outline replaces the 3D) and respects "reduce motion" (no pinning, no flicker, no embers, finished pots).
 
@@ -65,7 +65,7 @@ js/story/process.js            the pinned scroll story: six steps from lump to p
 js/story/glazes-section.js     the glaze swatches, by scroll or by click
 js/story/kiln.js               the dark kiln section: temperature, timeline, the dark curtain and its glow
 js/story/collection.js         the collection grid, hover turning and the side panel
-js/story/make-yours.js         sliders, glaze choice, name and number, Surprise me, Save image, drag to turn
+js/story/make-yours.js         sliders, glaze choice, name and number, Random shape, Save image, drag to turn
 js/story/workshops-section.js  workshop list and booking form
 js/story/newsletter.js         the sign-up form in the footer
 js/story/contact.js            the contact form in the Visit section
