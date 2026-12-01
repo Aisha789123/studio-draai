@@ -537,13 +537,13 @@ body.is-dark .site-header .button--solid:focus-visible {
 /* ---------- Collection ---------- */
 
 .work {
-  padding-top: var(--space-10);
+  padding-top: var(--section-space-large);
 }
 
 .work__head {
   grid-template-columns: repeat(12, minmax(0, 1fr));
   column-gap: var(--column-gap);
-  margin-bottom: var(--space-8);
+  margin-bottom: var(--space-7);
 }
 
 .work__head .section-title {
@@ -1356,7 +1356,7 @@ body.is-dark .site-header .button--solid:focus-visible {
 /* ---------- Contact: where, when, and the contact form ---------- */
 
 .visit {
-  padding-bottom: var(--space-10);
+  padding-bottom: var(--section-space-large);
 }
 
 .visit__grid {

@@ -201,11 +201,12 @@ export function initProcess({ stageSettings, onLookChange, isMobile, reducedMoti
   showStep(0);
 
   // Pin the section and turn its scroll distance into progress from 0 to 1.
+  // About half a screen of scrolling per step, so all six steps fit in a few calm seconds.
   // Phones get a shorter scroll, so the story does not feel endless with a thumb.
   window.ScrollTrigger.create({
     trigger: section,
     start: 'top top',
-    end: () => '+=' + Math.round(window.innerHeight * (isMobile ? 3.6 : 5.2)),
+    end: () => '+=' + Math.round(window.innerHeight * (isMobile ? 2.2 : 3.1)),
     pin: true,
     scrub: true,
     anticipatePin: 1,

@@ -186,7 +186,8 @@ export function initKiln({ onLookChange, canPin, isMobile }) {
     window.ScrollTrigger.create({
       trigger: section,
       start: 'top top',
-      end: () => '+=' + Math.round(window.innerHeight * (isMobile ? 3 : 4.2)),
+      // About 2.7 screens of scrolling (2 on phones) for the whole firing and cooling.
+      end: () => '+=' + Math.round(window.innerHeight * (isMobile ? 2 : 2.7)),
       pin: true,
       scrub: true,
       anticipatePin: 1,

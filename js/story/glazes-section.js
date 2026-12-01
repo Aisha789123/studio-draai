@@ -59,7 +59,7 @@ export function initGlazesSection({ onGlazeChange, scrollToPosition, canPin, isM
     scrollTrigger = window.ScrollTrigger.create({
       trigger: section,
       start: 'top top',
-      end: () => '+=' + Math.round(window.innerHeight * (isMobile ? 2.2 : 3)),
+      end: () => '+=' + Math.round(window.innerHeight * (isMobile ? 1.8 : 2.4)),
       pin: true,
       anticipatePin: 1,
       onUpdate: (trigger) => selectGlaze(glazeIndexAtProgress(trigger.progress))

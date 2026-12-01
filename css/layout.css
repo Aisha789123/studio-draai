@@ -409,7 +409,7 @@ body.menu-open .site-header::after {
 
 section {
   position: relative;
-  padding: var(--space-9) var(--gutter);
+  padding: var(--section-space) var(--gutter);
 }
 
 /* A section title with its short intro line underneath */
@@ -440,7 +440,7 @@ section {
 /* ---------- Footer ---------- */
 
 .site-footer {
-  padding: var(--space-9) var(--gutter) var(--space-5);
+  padding: var(--section-space) var(--gutter) var(--space-5);
   background: var(--kiln-night);
   color: var(--bone);
   overflow: hidden;
@@ -557,8 +557,13 @@ section {
     --header-height: 3.75rem;
   }
 
+  :root {
+    --section-space: 3.75rem;
+    --section-space-large: 5.5rem;
+  }
+
   section {
-    padding: var(--space-8) var(--gutter);
+    padding: var(--section-space) var(--gutter);
   }
 
   .wordmark {

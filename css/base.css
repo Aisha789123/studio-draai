@@ -52,8 +52,10 @@
   --space-6: 2.25rem;
   --space-7: 3.5rem;
   --space-8: 5rem;
-  --space-9: 8rem;
-  --space-10: 12rem;
+
+  /* The empty space above and below a section, and the larger space before a big new part */
+  --section-space: 6rem;
+  --section-space-large: 9rem;
 
   /* Page edges and the 12-column grid */
   --gutter: clamp(1rem, 2.5vw, 2.5rem);
