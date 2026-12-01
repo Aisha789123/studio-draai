@@ -61,7 +61,7 @@ export function buildFallbackImage(piece, width = 800, height = 1000) {
 // Text for the screen reader and for search engines, describing the picture.
 function describePiece(piece) {
   const glaze = findGlaze(piece.glaze);
-  return piece.title + ', a ' + piece.type.toLowerCase() + ' in ' + glaze.name + ' glaze, ' + piece.size;
+  return piece.title + ': ' + piece.type.toLowerCase() + ' in ' + glaze.name + ' glaze, ' + piece.size;
 }
 
 function buildPieceItem(piece) {

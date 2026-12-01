@@ -11,7 +11,7 @@ export const workshops = [
   {
     id: 'first-time',
     title: 'First time on the wheel',
-    text: 'Learn to center the clay and throw your first bowls. All clay, tools and the firing are included. Your pieces are glazed and ready to pick up after about three weeks.',
+    text: 'Learn to centre the clay and throw your first bowls. All clay, tools and the firing are included. Your pieces are glazed and ready to pick up after about three weeks.',
     duration: '3 hours',
     price: 85,
     level: 'No experience',
